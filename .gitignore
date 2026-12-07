@@ -3,3 +3,4 @@ data/*.db-*
 node_modules/
 coverage/
 .DS_Store
+rubricas.md

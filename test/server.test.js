@@ -975,3 +975,128 @@ test('el administrador TI sin rol operativo no aprueba consolidaciones', async (
   });
   assert.equal(denied.status, 403);
 });
+
+test('el cambio de rol valida cuenta, motivo y rol', async (t) => {
+  const { base } = await withServer(t);
+  const admin = await login(base, 'u-admin');
+  const patch = (id, body) =>
+    api(base, `/api/admin/users/${id}`, { method: 'PATCH', cookie: admin, body });
+
+  assert.equal((await patch('u-no-existe', { role: 'analista', reason: 'Cuenta inexistente' })).status, 404);
+  assert.equal((await patch('u-sinrol', { role: 'analista', reason: 'abc' })).status, 400);
+  assert.equal((await patch('u-sinrol', { role: 'analista' })).status, 400);
+  assert.equal((await patch('u-sinrol', { role: 'gerente', reason: 'Rol que no existe' })).status, 400);
+
+  const users = await api(base, '/api/admin/users', { cookie: admin }).then((r) => r.json());
+  assert.equal(users.users.find((user) => user.id === 'u-sinrol').role, null);
+});
+
+test('solo se rectifica la versión aprobada vigente y con motivo', async (t) => {
+  const { base } = await withServer(t);
+  const analyst = await login(base, 'u-analista');
+  const approver = await login(base, 'u-aprobador');
+  const rectify = (id, reason = 'Rectificación de prueba') =>
+    api(base, `/api/consolidations/${id}/rectify`, { method: 'POST', cookie: analyst, body: { reason } });
+
+  const draft = await api(base, '/api/consolidations', {
+    method: 'POST',
+    cookie: analyst,
+    body: { client_id: 'CLI-C', period: '2026-05' }
+  }).then((r) => r.json());
+  assert.equal((await rectify(draft.id)).status, 409);
+  assert.equal((await rectify(999999)).status, 404);
+
+  await api(base, `/api/consolidations/${draft.id}/submit`, { method: 'POST', cookie: analyst });
+  await api(base, `/api/consolidations/${draft.id}/approve`, { method: 'POST', cookie: approver });
+  assert.equal((await rectify(draft.id, 'abc')).status, 400);
+
+  const v2 = await rectify(draft.id).then((r) => r.json());
+  await api(base, `/api/consolidations/${v2.id}/submit`, { method: 'POST', cookie: analyst });
+  await api(base, `/api/consolidations/${v2.id}/approve`, { method: 'POST', cookie: approver });
+  assert.equal((await rectify(draft.id)).status, 409, 'v1 ya no es la vigente');
+});
+
+test('no se aprueba si las lecturas cambiaron después del envío', async (t) => {
+  const { base, db } = await withServer(t);
+  const analyst = await login(base, 'u-analista');
+  const approver = await login(base, 'u-aprobador');
+
+  const created = await api(base, '/api/consolidations', {
+    method: 'POST',
+    cookie: analyst,
+    body: { client_id: 'CLI-C', period: '2026-05' }
+  }).then((r) => r.json());
+  await api(base, `/api/consolidations/${created.id}/submit`, { method: 'POST', cookie: analyst });
+
+  // La API bloquea editar lecturas en revisión; se simula un cambio externo en la base.
+  db.prepare(
+    "UPDATE readings SET kwh = kwh + 1 WHERE meter_id = 'M-02' AND kind = 'daily' AND ts = '2026-05-15'"
+  ).run();
+
+  const approved = await api(base, `/api/consolidations/${created.id}/approve`, {
+    method: 'POST',
+    cookie: approver
+  });
+  assert.equal(approved.status, 409);
+  assert.match((await approved.json()).error, /desactualizado/);
+});
+
+test('no se aprueba una rectificación cuya versión anterior dejó de estar vigente', async (t) => {
+  const { base, db } = await withServer(t);
+  const analyst = await login(base, 'u-analista');
+  const approver = await login(base, 'u-aprobador');
+  const v1 = await createAndApprove(base, analyst, approver, 'CLI-C');
+  const v2 = await api(base, `/api/consolidations/${v1}/rectify`, {
+    method: 'POST',
+    cookie: analyst,
+    body: { reason: 'Rectificación que pierde su base' }
+  }).then((r) => r.json());
+  await api(base, `/api/consolidations/${v2.id}/submit`, { method: 'POST', cookie: analyst });
+
+  // Estado inconsistente que la API no produce por sí sola: se fuerza en la base.
+  db.prepare('UPDATE consolidations SET is_current = 0 WHERE id = ?').run(v1);
+
+  const approved = await api(base, `/api/consolidations/${v2.id}/approve`, {
+    method: 'POST',
+    cookie: approver
+  });
+  assert.equal(approved.status, 409);
+  assert.match((await approved.json()).error, /vigente/);
+});
+
+test('no se corrige una medición con la consolidación en revisión o aprobada', async (t) => {
+  const { base } = await withServer(t);
+  const analyst = await login(base, 'u-analista');
+  const approver = await login(base, 'u-aprobador');
+
+  const list = await api(base, '/api/alerts?status=open&client=CLI-C', {
+    cookie: analyst
+  }).then((r) => r.json());
+  const alert = list.alerts.find((item) => item.type === 'daily_outlier');
+  const detail = await api(base, `/api/alerts/${alert.id}`, { cookie: analyst }).then((r) => r.json());
+  const item = detail.items.find((candidate) => candidate.status === 'open');
+  const correct = () =>
+    api(base, `/api/alerts/${alert.id}/correct`, {
+      method: 'POST',
+      cookie: analyst,
+      body: { ts: item.ts, value: 100, reason: 'Corrección fuera de plazo' }
+    });
+
+  const created = await api(base, '/api/consolidations', {
+    method: 'POST',
+    cookie: analyst,
+    body: { client_id: 'CLI-C', period: '2026-05' }
+  }).then((r) => r.json());
+  await api(base, `/api/consolidations/${created.id}/submit`, { method: 'POST', cookie: analyst });
+  assert.equal((await correct()).status, 409, 'en revisión');
+
+  await api(base, `/api/consolidations/${created.id}/approve`, { method: 'POST', cookie: approver });
+  assert.equal((await correct()).status, 409, 'aprobada sin rectificación');
+
+  await api(base, `/api/consolidations/${created.id}/rectify`, {
+    method: 'POST',
+    cookie: analyst,
+    body: { reason: 'Abrir rectificación para corregir' }
+  });
+  assert.equal((await correct()).status, 200, 'con rectificación en borrador');
+});
