@@ -1,0 +1,866 @@
+openapi: 3.0.3
+info:
+  title: SVDM MVP API
+  version: 0.1.0
+  description: |
+    API REST del Sistema de Venta y Despacho Marino (MVP local).
+    Autenticación por cookie de sesión `sid` (HttpOnly, SameSite=Lax).
+    Los roles operativos son `analista` y `aprobador`; la administración de
+    cuentas requiere `is_admin = 1`.
+    El contrato cubre las rutas del MVP. Los conectores reales con eGauge,
+    WiseData, EIA y SAP RISE quedan fuera de este contrato y se validarán
+    con TI de Gasco.
+servers:
+  - url: http://localhost:3000
+    description: MVP local
+tags:
+  - name: Salud
+  - name: Autenticación
+  - name: Administración
+  - name: Operación
+  - name: Consolidaciones
+  - name: Alertas
+  - name: Auditoría
+security:
+  - cookieAuth: []
+paths:
+  /api/health:
+    get:
+      tags: [Salud]
+      summary: Estado del servicio y conteos de la base
+      security: []
+      responses:
+        '200':
+          description: Servicio disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /api/auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Inicia sesión y crea la cookie `sid`
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: u-analista
+                password:
+                  type: string
+                  format: password
+                  example: demo
+      responses:
+        '200':
+          description: Sesión creada
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/auth/logout:
+    post:
+      tags: [Autenticación]
+      summary: Cierra la sesión y elimina la cookie `sid`
+      responses:
+        '200':
+          description: Sesión cerrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+  /api/auth/me:
+    get:
+      tags: [Autenticación]
+      summary: Devuelve el usuario de la sesión
+      responses:
+        '200':
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/admin/users:
+    get:
+      tags: [Administración]
+      summary: Lista las cuentas
+      description: Requiere administrador TI (`is_admin = 1`).
+      responses:
+        '200':
+          description: Cuentas registradas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/admin/users/{id}:
+    patch:
+      tags: [Administración]
+      summary: Cambia el rol operativo o el flag de administrador
+      description: Requiere administrador TI y un motivo de al menos 5 caracteres.
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                role:
+                  type: string
+                  nullable: true
+                  enum: [analista, aprobador, sin_rol, null]
+                is_admin:
+                  type: boolean
+                reason:
+                  type: string
+                  minLength: 5
+      responses:
+        '200':
+          description: Cuenta actualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/summary:
+    get:
+      tags: [Operación]
+      summary: Resumen del período
+      parameters:
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Resumen
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/clients:
+    get:
+      tags: [Operación]
+      summary: Lista los clientes
+      responses:
+        '200':
+          description: Clientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clients:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Client'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/clients/{id}:
+    get:
+      tags: [Operación]
+      summary: Detalle de un cliente
+      parameters:
+        - $ref: '#/components/parameters/ClientId'
+      responses:
+        '200':
+          description: Cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /api/readings:
+    get:
+      tags: [Operación]
+      summary: Consulta lecturas por medidor, cliente, período o tipo
+      parameters:
+        - name: meter
+          in: query
+          schema:
+            type: string
+        - name: client
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Period'
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [daily, hourly]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 100
+      responses:
+        '200':
+          description: Lecturas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  readings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reading'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/readings/manual:
+    post:
+      tags: [Operación]
+      summary: Registra una lectura manual con motivo
+      description: Requiere rol analista.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [meter_id, ts, kwh, reason]
+              properties:
+                meter_id:
+                  type: string
+                ts:
+                  type: string
+                  format: date
+                  example: '2026-05-15'
+                kwh:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                reason:
+                  type: string
+                  minLength: 5
+      responses:
+        '201':
+          description: Lectura creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reading:
+                    $ref: '#/components/schemas/Reading'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/alerts:
+    get:
+      tags: [Alertas]
+      summary: Lista alertas
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, reviewed, resolved]
+      responses:
+        '200':
+          description: Alertas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/alerts/{id}:
+    get:
+      tags: [Alertas]
+      summary: Detalle de una alerta
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+      responses:
+        '200':
+          description: Alerta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertDetail'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /api/alerts/{id}/correct:
+    post:
+      tags: [Alertas]
+      summary: Corrige la medición asociada a una alerta
+      description: Requiere rol analista y un motivo de al menos 5 caracteres.
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value, reason]
+              properties:
+                value:
+                  type: number
+                ts:
+                  type: string
+                  description: Obligatorio para alertas distintas de missing_reading.
+                reason:
+                  type: string
+                  minLength: 5
+      responses:
+        '200':
+          description: Alerta corregida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/alerts/{id}/resolve:
+    post:
+      tags: [Alertas]
+      summary: Marca una alerta como revisada con una nota
+      description: Requiere rol analista. Las alertas de lectura faltante se resuelven con el ingreso manual.
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note:
+                  type: string
+                  minLength: 5
+      responses:
+        '200':
+          description: Alerta resuelta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/audit:
+    get:
+      tags: [Auditoría]
+      summary: Lista eventos de auditoría
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 100
+      responses:
+        '200':
+          description: Eventos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/consolidations:
+    get:
+      tags: [Consolidaciones]
+      summary: Lista consolidaciones
+      parameters:
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Consolidaciones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  consolidations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Consolidation'
+        '401':
+          $ref: '#/components/responses/Error401'
+    post:
+      tags: [Consolidaciones]
+      summary: Genera o regenera un borrador de consolidación
+      description: Requiere rol analista.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_id]
+              properties:
+                client_id:
+                  type: string
+                period:
+                  type: string
+                  example: '2026-05'
+      responses:
+        '201':
+          description: Consolidación creada o regenerada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/consolidations/{id}:
+    get:
+      tags: [Consolidaciones]
+      summary: Detalle de una consolidación
+      parameters:
+        - $ref: '#/components/parameters/ConsolidationId'
+      responses:
+        '200':
+          description: Consolidación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /api/consolidation/preview:
+    get:
+      tags: [Consolidaciones]
+      summary: Previsualiza el cálculo sin guardar
+      parameters:
+        - $ref: '#/components/parameters/ClientQuery'
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Previsualización
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /api/consolidations/{id}/rectify:
+    post:
+      tags: [Consolidaciones]
+      summary: Crea una nueva versión de una consolidación aprobada
+      description: Requiere rol analista y un motivo de al menos 5 caracteres.
+      parameters:
+        - $ref: '#/components/parameters/ConsolidationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+      responses:
+        '201':
+          description: Nueva versión en borrador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/consolidations/{id}/submit:
+    post:
+      tags: [Consolidaciones]
+      summary: Envía un borrador a revisión
+      description: Requiere rol analista. Se bloquea si el cálculo está desactualizado o hay alertas críticas.
+      parameters:
+        - $ref: '#/components/parameters/ConsolidationId'
+      responses:
+        '200':
+          description: Consolidación en revisión
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/consolidations/{id}/approve:
+    post:
+      tags: [Consolidaciones]
+      summary: Aprueba una consolidación en revisión
+      description: Requiere rol aprobador.
+      parameters:
+        - $ref: '#/components/parameters/ConsolidationId'
+      responses:
+        '200':
+          description: Consolidación aprobada y bloqueada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+  /api/consolidations/{id}/reject:
+    post:
+      tags: [Consolidaciones]
+      summary: Rechaza una consolidación en revisión
+      description: Requiere rol aprobador y un motivo de al menos 5 caracteres.
+      parameters:
+        - $ref: '#/components/parameters/ConsolidationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+      responses:
+        '200':
+          description: Consolidación devuelta a borrador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsolidationDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sid
+  parameters:
+    ClientQuery:
+      name: client
+      in: query
+      required: false
+      schema:
+        type: string
+    ClientId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    AlertId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    ConsolidationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    UserId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    Period:
+      name: period
+      in: query
+      required: false
+      schema:
+        type: string
+        example: '2026-05'
+  responses:
+    Error400:
+      description: Solicitud inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: No autenticado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Sin permiso para la acción
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: Conflicto de estado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    Health:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+          enum: [analista, aprobador, null]
+        is_admin:
+          type: integer
+          enum: [0, 1]
+    Client:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        contact:
+          type: string
+          nullable: true
+    Reading:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        meter_id:
+          type: string
+        ts:
+          type: string
+        value:
+          type: number
+        kind:
+          type: string
+          enum: [daily, hourly]
+        source:
+          type: string
+    Alert:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        client_id:
+          type: string
+          nullable: true
+        meter_id:
+          type: string
+          nullable: true
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [open, reviewed, resolved]
+        created_at:
+          type: string
+    AlertDetail:
+      allOf:
+        - $ref: '#/components/schemas/Alert'
+        - type: object
+          additionalProperties: true
+    Consolidation:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        client_id:
+          type: string
+        period:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum: [borrador, revision, aprobada]
+        total_kwh:
+          type: number
+        total_liters:
+          type: number
+        total_clp:
+          type: number
+        is_current:
+          type: integer
+          enum: [0, 1]
+    ConsolidationDetail:
+      allOf:
+        - $ref: '#/components/schemas/Consolidation'
+        - type: object
+          additionalProperties: true
+    AuditEvent:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        actor:
+          type: string
+        role:
+          type: string
+          nullable: true
+        action:
+          type: string
+        object_type:
+          type: string
+        object_id:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+        created_at:
+          type: string

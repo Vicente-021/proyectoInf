@@ -17,7 +17,8 @@
     "sciences": "node scripts/ciencias.mjs",
     "validate:analyze": "node scripts/analyze-validation.mjs",
     "lint": "eslint .",
-    "audit:a11y": "node scripts/audit-browser.mjs"
+    "audit:a11y": "node scripts/audit-browser.mjs",
+    "monitor:health": "node scripts/watch-health.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
