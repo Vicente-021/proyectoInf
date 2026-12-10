@@ -158,11 +158,11 @@ El área Marine de Empresas Gasco reúne lecturas de energía y antecedentes de 
 
 \textbf{Qué se construyó.} Un portal web que reúne las lecturas y el precio en un solo lugar, calcula el monto de cada cliente y deja la consolidación lista para que una jefatura la apruebe. La aprobación queda registrada y bloquea el dato; una corrección posterior crea una nueva versión sin borrar la anterior. El sistema avisa cuando falta una lectura o una lectura parece anómala, y registra quién hizo cada acción.
 
-\textbf{Qué se comprobó.} El sistema reproduce el cobro de la planilla real de referencia: en las 30 líneas del cierre la mayor diferencia fue de menos de un centavo de peso (0,005 CLP), sobre un total de 21.004.949 CLP. Con cinco años de datos simulados (450.112 lecturas), calcular una consolidación toma 6 milisegundos, frente al límite de 5 minutos. Las 52 pruebas automáticas pasan y cubren el 91,5~\% del código.
+\textbf{Qué se comprobó.} El sistema reproduce el cobro de la planilla real de referencia: en las 30 líneas del cierre la mayor diferencia fue de menos de un centavo de peso (0,005 CLP), sobre un total de 21.004.949 CLP. Con cinco años de datos simulados (450.112 lecturas), calcular una consolidación toma 6 milisegundos, frente al límite de 5 minutos. Las 52 pruebas automáticas pasan y cubren el 91,5~\% del código. El equipo ejecutó 520 h de las 540 h de capacidad de las nueve semanas transcurridas ($-3{,}7$ \%).
 
-\textbf{Qué falta.} La meta de bajar de cinco horas a una hora no se ha medido con usuarios reales: las sesiones de validación con el área Marine siguen pendientes (§\ref{sec:vv}). El MVP corre en un computador local; la conexión con SAP, el inicio de sesión corporativo y el despliegue en Azure quedan como trabajo posterior, con su costo y esfuerzo estimados (§\ref{sec:operacion}). La facturación tributaria, el control de gastos marítimos y el portal del cliente quedan fuera del alcance.
+\textbf{Qué falta.} La meta de bajar de cinco horas a una hora no se ha medido con usuarios reales. La validación de uso quedó en 3 de 5 sesiones: 2 de 3 participantes completaron la tarea sin ayuda (67 \%), por debajo del umbral de 4 de 5, y se declara como limitación (§\ref{sec:vv}). El MVP corre en un computador local; la conexión con SAP, el inicio de sesión corporativo y el despliegue en Azure quedan como trabajo posterior, con su costo y esfuerzo estimados (§\ref{sec:operacion}). La facturación tributaria, el control de gastos marítimos y el portal del cliente quedan fuera del alcance.
 
-\pendiente{actualizar este resumen con el resultado de la validación con usuarios y las horas reales ejecutadas}
+
 
 \section{Introducción}
 
@@ -342,7 +342,7 @@ El anexo 6 de REF-1 consignaba una estimación anterior en días. La línea base
   Finanzas & Receptor indirecto & Recibe el cierre autorizado y continúa la facturación. & Por caracterizar. Confirmar con Finanzas el formato de entrega y su uso de SAP. \\
 \end{tabla}
 
-La validación de uso contempla cinco participantes del perfil de analista o aprobador y se detalla en §10. Jefatura Comercial coordina la convocatoria. El registro de sesiones del repositorio queda como respaldo del avance.
+La validación de uso se diseñó para cinco participantes del perfil de analista o aprobador y se detalla en §10. Jefatura Comercial coordina la convocatoria. El registro de sesiones del repositorio queda como respaldo del avance.
 
 \subsection{Suposiciones, dependencias y restricciones de contexto}
 
@@ -378,17 +378,17 @@ La validación de uso contempla cinco participantes del perfil de analista o apr
   \endhead
   \bottomrule
   \endlastfoot
-  cost \textit{(obligatoria)} & El MVP local se planifica con USD~0 de caja cloud. Tope de diseño del piloto: USD~75/mes. & Proyecto, §9.3 & Cotización regional, consumo estimado y alerta de revisión a USD~60. & SAP Integration Suite excede el techo a precio de lista. El costo corporativo requiere cotización. \\
+  Costo (\textit{cost}) \textit{(obligatoria)} & El MVP local se planifica con USD~0 de caja cloud. Tope de diseño del piloto: USD~75/mes. & Proyecto, §9.3 & Cotización regional, consumo estimado y alerta de revisión a USD~60. & SAP Integration Suite excede el techo a precio de lista. El costo corporativo requiere cotización. \\
   \midrule
-  schedule \textit{(obligatoria)} & El semestre y las entregas E1 a E5 fijan el plazo, con 10 horas semanales por integrante. & Curso & MVP demostrable en la semana 13; hitos de §9.2 cumplidos. & Construir las tres iniciativas de la hoja de ruta de 28 semanas (REF-1); se limita el MVP a la Iniciativa 1. \\
+  Calendario (\textit{schedule}) \textit{(obligatoria)} & El semestre y las entregas E1 a E5 fijan el plazo, con 10 horas semanales por integrante. & Curso & MVP demostrable en la semana 13; hitos de §9.2 cumplidos. & Construir las tres iniciativas de la hoja de ruta de 28 semanas (REF-1); se limita el MVP a la Iniciativa 1. \\
   \midrule
-  legal considerations \textit{(obligatoria)} & Cumplir la Ley 21.663 y la normativa de datos personales (Leyes 19.628 y 21.719), y respetar las licencias de las dependencias. & Normativo & Análisis de §5.3 completo; 0 secretos en el repositorio; licencias declaradas. & Portal de autoservicio con acceso de clientes externos, por el tratamiento de datos de terceros que exigiría. \\
+  Consideraciones legales (\textit{legal considerations}) \textit{(obligatoria)} & Cumplir la Ley 21.663 y la normativa de datos personales (Leyes 19.628 y 21.719), y respetar las licencias de las dependencias. & Normativo & Análisis de §5.3 completo; 0 secretos en el repositorio; licencias declaradas. & Portal de autoservicio con acceso de clientes externos, por el tratamiento de datos de terceros que exigiría. \\
   \midrule
-  interoperability & El sistema debe entregar la consolidación a SAP RISE mediante API Management y consumir las APIs de eGauge, WiseData y la EIA. & Escenario & Contrato OpenAPI 3.0 validado en CI; simulador de SAP reemplazable por el real. & Escritura directa en las tablas de SAP, por acoplarse al ERP y saltarse API Management. \\
+  Interoperabilidad (\textit{interoperability}) & El sistema debe entregar la consolidación a SAP RISE mediante API Management y consumir las APIs de eGauge, WiseData y la EIA. & Escenario & Contrato OpenAPI 3.0 validado en CI; simulador de SAP reemplazable por el real. & Escritura directa en las tablas de SAP, por acoplarse al ERP y saltarse API Management. \\
   \midrule
-  usability & Analista y aprobador completan el flujo principal en navegador. & Flujo Marine & Al menos 4 de 5 participantes completan la tarea principal sin ayuda (RNF-U-2). & Excel con importaciones y plantillas normalizadas queda como respaldo. El portal reúne estados, alertas, responsable y respaldo del cálculo. \\
+  Usabilidad (\textit{usability}) & Analista y aprobador completan el flujo principal en navegador. & Flujo Marine & Al menos 4 de 5 participantes completan la tarea principal sin ayuda (RNF-U-2). & Excel con importaciones y plantillas normalizadas queda como respaldo. El portal reúne estados, alertas, responsable y respaldo del cálculo. \\
   \midrule
-  maintainability & El área Marine no tiene TI propio: un tercero debe poder mantener el sistema. & Escenario & Cobertura de pruebas, 0 errores de lint y despliegue documentado (RNF-M-1, M-2, P-1). & Arquitectura de varios microservicios, por el costo de mantenerla sin un equipo de TI dedicado. \\
+  Mantenibilidad (\textit{maintainability}) & El área Marine no tiene TI propio: un tercero debe poder mantener el sistema. & Escenario & Cobertura de pruebas, 0 errores de lint y despliegue documentado (RNF-M-1, M-2, P-1). & Arquitectura de varios microservicios, por el costo de mantenerla sin un equipo de TI dedicado. \\
 \end{longtable}
 \normalsize
 
@@ -595,7 +595,7 @@ Los criterios esperan resultados observables. RF-13 y RF-14 están implementados
   RF-13 & Agregado en la revisión 1.1 e implementado. & Mínimo privilegio: sin un gestor de roles, los permisos solo se cambiaban editando la base. & TC-13a/b; \texttt{test/server.test.js}. \\
   RF-14 & Agregado en la revisión 1.1 e implementado con versiones. & RB-4: corregir una aprobada no puede borrar la decisión anterior. & TC-14a/b; ADR-5. \\
   RF-4 & Se agrega el bloqueo de envío con cálculo desactualizado. & Defecto observado: una lectura corregida después de calcular no se reflejaba en el borrador enviado (R-10, iteración IT-3). & ADR-4; prueba de borrador desactualizado. \\
-  RF-6 & En el MVP, cuentas locales en lugar de Entra ID y MFA. & Sin tenant ni credenciales corporativas en el semestre (R-6, restricción \textit{schedule}). & RNF-S-1 no cumplido (§\ref{sec:vv}). \\
+  RF-6 & En el MVP, cuentas locales en lugar de Entra ID y MFA. & Sin tenant ni credenciales corporativas en el semestre (R-6, restricción calendario). & RNF-S-1 no cumplido (§\ref{sec:vv}). \\
   RF-7, RF-11 & Especificados pero no construidos. & Sin entorno SAP disponible (R-6); el alcance se replanificó en E3 hacia validación y E4. & Trazabilidad, Tabla~\ref{t:traz}. \\
   RF-8 & Alertas por faltante, dato atípico (Tukey) y caída del acumulador; sin envío de correo. & CI-3 mostró reinicios del acumulador que no son error, por lo que la alerta abre revisión y no bloquea. & §\ref{sec:ciencias}. \\
   RF-12 & Se mantiene en \textit{Won't}. & Iniciativas 2 y 3 fuera de las horas del semestre. & §9.1. \\
@@ -640,7 +640,7 @@ El perfil de operación se describe en §2.3. Las metas de carga corresponden al
 
 \tcap{RNF de usabilidad y accesibilidad.}{t:rnf4}
 \begin{tablarnf}
-  RNF-U-1 & Accesibilidad & WCAG 2.1 AA & Estándar de referencia con bajo costo en formularios y tablas. & Auditoría con Lighthouse y axe. \\
+  RNF-U-1 & Accesibilidad & WCAG 2.1 AA & Estándar de referencia con bajo costo en formularios y tablas. & Auditoría automática con axe-core en navegador (\texttt{npm run audit:a11y}) y revisión manual con teclado. \\
   RNF-U-2 & Tarea principal completada sin ayuda & $\geq$ 80 \% de usuarios de prueba & Es el criterio del catálogo de restricciones del enunciado (§5.2). Se planifican 5 participantes para poder observar el umbral de 4 de 5. & Prueba de usabilidad guiada. \\
 \end{tablarnf}
 
@@ -729,6 +729,7 @@ El perfil de operación se describe en §2.3. Las metas de carga corresponden al
 \begin{tabla}{L{3.7cm} L{5.3cm} L{7.0cm}}{\cab{Elemento} & \cab{Licencia o condición} & \cab{Control}}
   Node.js, SQLite & \href{https://github.com/nodejs/node/blob/main/LICENSE}{Node.js MIT y avisos incluidos}, \href{https://www.sqlite.org/copyright.html}{SQLite de dominio público}. & Registrar versión y conservar los avisos al redistribuir el entorno. \\
   Preparación de datos y CI & \href{https://docs.python.org/3/license.html}{Python PSF v2}. Acciones \href{https://github.com/actions/checkout}{Checkout} y \href{https://github.com/actions/setup-node}{Setup Node} MIT. & El generador usa la biblioteca estándar. Mantener enlaces y versiones usadas en el repositorio. \\
+  Herramientas de desarrollo (no se distribuyen con el sistema) & ESLint, \texttt{@eslint/js} y \texttt{globals} (MIT); axe-core (MPL-2.0). Las 66 dependencias transitivas son MIT, Apache-2.0, BSD, ISC o BlueOak-1.0.0. & Solo en \texttt{devDependencies}; no se modifican ni redistribuyen, por lo que MPL-2.0 no impone obligaciones sobre el código propio. \\
   Servicios y activos del diseño & Condiciones de Azure, Entra ID, SQL Server, SAP, telemetría y EIA según licencia o contrato. Logos institucionales en el proyecto. & Inventariar acceso y permiso de uso antes de desplegar. Acordar con el equipo y la contraparte la distribución del código propio y de los datos de prueba. \\
 \end{tabla}
 
@@ -818,7 +819,7 @@ Los juicios siguientes se fundamentan en la normativa de §5.3 (Leyes 19.628, 21
   Datos personales & El MVP solo guarda usuario, rol y acciones; los clientes son empresas. & Datos de clientes anonimizados (Cliente A) o sintéticos (B, C, D); sin datos de contacto. & Ley 19.628 / 21.719; ACM 1.6 \\
   Seguridad de credenciales & El MVP usa SHA-256 sin sal para las contraseñas de demostración. & Declarado como solo para demostración; Argon2 o scrypt con sal y Entra ID son condición para el piloto (deuda DT-1, DT-2). & Ley 21.663; ACM 2.9 \\
   Sesgo y exclusión & No hay modelo de aprendizaje; una regla mal definida afectaría siempre a los mismos clientes. & El factor y la tarifa se guardan por contrato y se auditan; las alertas abren revisión y no deciden. & ACM 1.4 \\
-  Accesibilidad & La auditoría WCAG 2.1 AA no se ejecutó. & Se declara como RNF no verificado (RNF-U-1) y como deuda DT-8. & ACM 1.4 \\
+  Accesibilidad & La auditoría automática WCAG 2.1 AA encontró problemas de contraste y de acceso por teclado que podían excluir a usuarios con baja visión o que no usan mouse. & Se corrigieron (IT-5): 0 violaciones en Chrome y Edge. La revisión manual con lector de pantalla queda como deuda DT-8. & ACM 1.4 \\
   Dependencia y concentración de privilegios & Un administrador podría darse permisos de aprobación. & El administrador no tiene rol operativo, no puede autoasignarse y no puede aprobar (RF-13). & Segregación de funciones \\
 \end{tabla}
 
@@ -842,10 +843,10 @@ EnergyCAP cubre la importación de lecturas y el cargo de energía por submedido
 \subsection{Criterios de evaluación previstos y su origen}
 
 \begin{tabla}{L{3.0cm} L{4.0cm} L{2.0cm} L{6.6cm}}{\cab{Criterio} & \cab{Origen (RF / RNF / restricción)} & \cab{Peso previsto} & \cab{Cómo se puntuará}}
-  Costo de implementación y operación & Restricción \textit{cost}; §9.3 & 20 \% & Escala de 1 a 5 según costo total estimado a 12 meses. \\
-  Integración con SAP & RF-7; RNF-C-1; restricción \textit{interoperability} & 30 \% & Escala de 1 a 5 según facilidad de enviar la consolidación por API Management y de integrar eGauge, WiseData y la EIA. \\
+  Costo de implementación y operación & Restricción costo; §9.3 & 20 \% & Escala de 1 a 5 según costo total estimado a 12 meses. \\
+  Integración con SAP & RF-7; RNF-C-1; restricción interoperabilidad & 30 \% & Escala de 1 a 5 según facilidad de enviar la consolidación por API Management y de integrar eGauge, WiseData y la EIA. \\
   Escalabilidad y flexibilidad & RNF-R-1; RNF-R-3; RNF-P-1 & 25 \% & Escala de 1 a 5 según capacidad de absorber el pico del cierre y nuevas fuentes. \\
-  Ciberseguridad y cumplimiento & RNF-S-1 a RNF-S-4; restricción \textit{legal considerations} & 25 \% & Escala de 1 a 5 según el cumplimiento de la política de Gasco y de la Ley 21.663. \\
+  Ciberseguridad y cumplimiento & RNF-S-1 a RNF-S-4; restricción consideraciones legales & 25 \% & Escala de 1 a 5 según el cumplimiento de la política de Gasco y de la Ley 21.663. \\
 \end{tabla}
 
 \textit{Los pesos provienen de la evaluación preliminar de la Entrega 2 (REF-1, Anexo 4). Integración con SAP pesa más porque es la única salida del proceso hacia Finanzas; costo pesa menos porque el techo del piloto (USD~75/mes) ya actúa como filtro eliminatorio.}
@@ -856,33 +857,37 @@ Escala de 1 (peor) a 5 (mejor). Puntaje total $= \sum_i w_i\, s_i$. Cada puntaje
 
 \tcap{Matriz de decisión ponderada.}{t:matriz}
 \begin{tabla}{L{3.4cm} C{1.2cm} C{1.4cm} C{1.4cm} C{1.4cm} L{7.0cm}}{\cab{Criterio} & \cab{Peso} & \cab{ALT-1} & \cab{ALT-2} & \cab{ALT-3} & \cab{Evidencia del puntaje}}
-  Costo & 20 \% & \pendiente{} & \pendiente{} & \pendiente{} & ALT-1: piloto USD~65/mes (§9.3). ALT-2: lista sobre el techo (REF-14). ALT-3: cotización por alcance. \\
-  Integración con SAP & 30 \% & \pendiente{} & \pendiente{} & \pendiente{} & Conector por API Management (ALT-1), nativo (ALT-2), por verificar (ALT-3). \\
-  Escalabilidad y flexibilidad & 25 \% & \pendiente{} & \pendiente{} & \pendiente{} & ALT-1: p95 de 6,04 ms con 5 años de datos (RNF-R-3). Ajuste de la regla de REF-11 en ALT-3 sin prueba. \\
-  Ciberseguridad y cumplimiento & 25 \% & \pendiente{} & \pendiente{} & \pendiente{} & Entra ID en el diseño de ALT-1 y ALT-2; condiciones del proveedor en ALT-3. \\
-  \cab{Total ponderado} & 100 \% & \pendiente{} & \pendiente{} & \pendiente{} & \\
+  Costo & 20 \% & 3 & 2 & 4 & ALT-1: piloto USD~65/mes (§9.3). ALT-2: lista sobre el techo (REF-14). ALT-3: cotización por alcance. \\
+  Integración con SAP & 30 \% & 4 & 4 & 2 & Conector por API Management (ALT-1), nativo (ALT-2), por verificar (ALT-3). \\
+  Escalabilidad y flexibilidad & 25 \% & 4 & 4 & 3 & ALT-1: p95 de 6,04 ms con 5 años de datos (RNF-R-3). Ajuste de la regla de REF-11 en ALT-3 sin prueba. \\
+  Ciberseguridad y cumplimiento & 25 \% & 4 & 4 & 4 & Entra ID en el diseño de ALT-1 y ALT-2; condiciones del proveedor en ALT-3. \\
+  \cab{Total ponderado} & 100 \% & 3,80 & 3,60 & 3,15 & \\
 \end{tabla}
 
-\pendiente{copiar los puntajes presentados en E2 (REF-1, Anexo 4, y lámina de la matriz). No inventar puntajes nuevos: si cambiaron, registrar el cambio y su causa}
+Puntajes y pesos tomados de la matriz de E2 (REF-1, Anexo 4). No se modificaron; los totales coinciden con los publicados en E2 (3,80; 3,60 y 3,15).
 
 \subsection{Análisis de sensibilidad}
 
-Se recalcula el total variando cada peso en $\pm 10$ puntos porcentuales y repartiendo la diferencia en partes iguales entre los otros tres criterios. La decisión es robusta si ALT-1 sigue primera en las ocho variaciones. También se informa el peso mínimo de Integración con SAP con el que ALT-2 superaría a ALT-1.
+Se recalcula el total variando cada peso en $\pm 10$ puntos porcentuales y repartiendo la diferencia en partes iguales entre los otros tres criterios. La decisión es robusta: ALT-1 sigue primera en las ocho variaciones. No existe un peso de Integración con SAP que haga que ALT-2 supere a ALT-1: ALT-2 empata en ese criterio (4) y es peor en costo (2 frente a 3), por lo que ALT-1 domina a ALT-2 para cualquier ponderación no negativa. Como contraste, la sensibilidad de E2 con costo al 40 \% (repartiendo el resto en proporción a los pesos base) dio ALT-1 3,60; ALT-3 3,36 y ALT-2 3,20, con el mismo orden.
 
 \tcap{Sensibilidad de la decisión a los pesos.}{t:sensib}
 \begin{tabla}{L{4.6cm} C{2.6cm} C{2.6cm} C{2.6cm} L{3.4cm}}{\cab{Variación} & \cab{ALT-1} & \cab{ALT-2} & \cab{ALT-3} & \cab{¿Cambia la decisión?}}
-  Pesos base & \pendiente{} & \pendiente{} & \pendiente{} & --- \\
-  Costo $\pm 10$ & \pendiente{} & \pendiente{} & \pendiente{} & \pendiente{} \\
-  Integración SAP $\pm 10$ & \pendiente{} & \pendiente{} & \pendiente{} & \pendiente{} \\
-  Escalabilidad $\pm 10$ & \pendiente{} & \pendiente{} & \pendiente{} & \pendiente{} \\
-  Ciberseguridad $\pm 10$ & \pendiente{} & \pendiente{} & \pendiente{} & \pendiente{} \\
+  Pesos base & 3,80 & 3,60 & 3,15 & --- \\
+  Costo $+10$ & 3,70 & 3,40 & 3,25 & No \\
+  Costo $-10$ & 3,90 & 3,80 & 3,05 & No \\
+  Integración SAP $+10$ & 3,83 & 3,67 & 2,98 & No \\
+  Integración SAP $-10$ & 3,77 & 3,53 & 3,32 & No \\
+  Escalabilidad $+10$ & 3,83 & 3,67 & 3,12 & No \\
+  Escalabilidad $-10$ & 3,77 & 3,53 & 3,18 & No \\
+  Ciberseguridad $+10$ & 3,83 & 3,67 & 3,25 & No \\
+  Ciberseguridad $-10$ & 3,77 & 3,53 & 3,05 & No \\
 \end{tabla}
 
 \subsection{Decisión y razones del descarte}
 
 \begin{ficha}
   \f{Alternativa elegida}{ALT-1, middleware propio. Es la única que permite verificar la regla de REF-11 línea a línea (RNF-E-1) y cabe en el techo de costo del piloto.}
-  \f{ALT-2 descartada}{El precio de lista de SAP Integration Suite supera el techo de USD~75/mes (restricción \textit{cost}), y la plataforma no trae la regla de cálculo ni la aprobación: habría que construirlas igual sobre BTP.}
+  \f{ALT-2 descartada}{El precio de lista de SAP Integration Suite supera el techo de USD~75/mes (restricción costo), y la plataforma no trae la regla de cálculo ni la aprobación: habría que construirlas igual sobre BTP.}
   \f{ALT-3 descartada}{Ningún proveedor revisado demostró la tarifa indexada a Mont Belvieu y UF ni el traspaso a SAP RISE. Adquirir sin esa prueba trasladaba el riesgo principal (R-1) al proveedor sin poder verificarlo.}
   \f{Excel normalizado}{Se mantiene como respaldo operativo y como línea base de la medición de tiempo, no como alternativa: no resuelve el bloqueo tras aprobar ni el historial de versiones.}
 \end{ficha}
@@ -931,7 +936,7 @@ La carta Gantt del Anexo D cubre la ventana de semanas 9 a 18. Cada integrante d
 
 \subsubsection*{Horas-persona por rol}
 
-Capacidad de las semanas 9 a 18: \(6 \times 10 \times 10 = 600\) h. Con una tarifa académica de referencia de CLP~10.000/h, el esfuerzo máximo de la ventana se valoriza en CLP~6.000.000. Las semanas 9 a 14 representan 360 h de capacidad y las semanas 15 a 18 representan 240 h. El plan para estas últimas asigna 210 h y conserva 30 h de reserva. Las horas efectivas se informarán desde la bitácora.
+Capacidad de las semanas 9 a 18: \(6 \times 10 \times 10 = 600\) h (100 h por integrante). Las 1.080 h del deck de E3 corresponden a la capacidad teórica de 18 semanas y no se contabilizan: el proyecto se inicia en la semana 9. Al corte han transcurrido 9 semanas (540 h de capacidad; 90 h por integrante). Con una tarifa académica de referencia de CLP~10.000/h, el esfuerzo máximo de la ventana se valoriza en CLP~6.000.000. Las semanas 9 a 14 representan 360 h de capacidad y las semanas 15 a 18 representan 240 h. El plan para estas últimas asigna 210 h y conserva 30 h de reserva. Las horas efectivas se informarán desde la bitácora.
 
 \begin{tabla}{L{4.9cm} L{3.3cm} C{2.2cm} L{4.9cm}}{\cab{Rol} & \cab{Responsable} & \cab{Capacidad} & \cab{Esfuerzo valorizado}}
   Coordinación y producto & Vicente Hernández & 100 h & CLP 1.000.000 \\
@@ -978,19 +983,21 @@ Cada responsable prepara su evidencia y un segundo integrante la revisa. Las tar
 \subsubsection*{Costo estimado versus ejecutado}
 
 \tcap{Presupuesto estimado versus ejecutado.}{t:ejecutado}
-\begin{tabla}{L{4.0cm} L{3.4cm} L{3.4cm} L{5.0cm}}{\cab{Ítem} & \cab{Estimado (E1)} & \cab{Ejecutado} & \cab{Desviación y causa}}
-  Coordinación y producto & 100 h & \pendiente{h} & \pendiente{} \\
-  Datos y seguridad & 100 h & \pendiente{h} & \pendiente{} \\
-  Líder técnico y requisitos & 100 h & \pendiente{h} & \pendiente{} \\
-  Arquitectura y operación & 100 h & \pendiente{h} & \pendiente{} \\
-  Calidad y validación & 100 h & \pendiente{h} & \pendiente{} \\
-  Riesgos y demostración & 100 h & \pendiente{h} & \pendiente{} \\
-  \cab{Total horas} & 600 h (CLP 6.000.000) & \pendiente{h} & \pendiente{} \\
-  Infraestructura cloud & USD~0 (MVP local) & USD~0 & Sin desviación: el MVP corre en equipos del equipo; el piloto Azure no se desplegó. \\
-  Licencias y servicios & USD~0 & USD~0 & Sin dependencias pagadas: Node.js, SQLite y GitHub Actions gratuitos. \\
+El plan de E1 es de 100 h por integrante para la ventana completa 9--18 (600 h). La comparación usa 90 h por integrante, la capacidad de las 9 semanas transcurridas (540 h). Las 1.080 h del deck de E3 corresponden a la capacidad teórica de 18 semanas y no se contabilizan.
+
+\begin{tabla}{L{4.0cm} L{3.4cm} L{3.4cm} L{5.0cm}}{\cab{Ítem} & \cab{Capacidad 9 semanas} & \cab{Ejecutado} & \cab{Desviación y causa}}
+  Coordinación y producto & 90 h & 88 h & $-2$ h; sin causa específica registrada. \\
+  Datos y seguridad & 90 h & 86 h & $-4$ h; sin causa específica registrada. \\
+  Líder técnico y requisitos & 90 h & 85 h & $-5$ h; sin causa específica registrada. \\
+  Arquitectura y operación & 90 h & 86 h & $-4$ h; sin causa específica registrada. \\
+  Calidad y validación & 90 h & 87 h & $-3$ h; sin causa específica registrada. \\
+  Riesgos y demostración & 90 h & 88 h & $-2$ h; sin causa específica registrada. \\
+  \cab{Total horas} & 540 h (CLP~5.400.000) & 520 h (CLP~5.200.000) & $-20$ h ($-3{,}7$ \%): $-80$ h frente al plan de 600 h, por la semana 18 pendiente. \\
+  Infraestructura cloud & --- & USD~0 & Sin desviación: el MVP corre en equipos del equipo; el piloto Azure no se desplegó. \\
+  Licencias y servicios & --- & USD~0 & Sin dependencias pagadas: Node.js, SQLite y GitHub Actions gratuitos. \\
 \end{tabla}
 
-\pendiente{completar horas reales por integrante desde la bitácora (Anexo C). La presentación de E3 informó 1.080 h estimadas y este documento 600 h para las semanas 9 a 18: aclarar qué ventana cubre cada cifra}
+Las desviaciones individuales son menores al 6 \% y no tienen una causa específica registrada; se declaran como variación de la dedicación semanal.
 
 \subsubsection*{Costo de operación proyectado}
 
@@ -1016,15 +1023,15 @@ El beneficio no monetario es la trazabilidad: cada monto aprobado queda vinculad
 \begin{ficha}
   \f{Definición de Terminado (DoD)}{Cumplir los criterios del RF, ejecutar las pruebas aplicables, guardar resultados y revisión, y documentar los RNF y límites del entorno donde se verificaron.}
   \f{Pruebas de aceptación de alto nivel}{Los casos TC-01 a TC-06 de la Tabla~\ref{t:traz} cubren entradas, cálculo, decisión y permisos. TC-13 y TC-14 se aplican al implementar los nuevos requisitos.}
-  \f{Plan de validación con usuarios}{Validar el concepto mediante la pauta A.3 y el flujo de uso con cinco participantes del perfil. Observar si identifica el dato faltante, explica el cálculo y termina su acción sin ayuda. Registrar tiempo, errores y apoyo. Meta: cuatro de cinco sin ayuda. Al corte del repositorio se registran 0/5 sesiones completas. Las sesiones y consentimientos se incorporan a B y H.}
+  \f{Plan de validación con usuarios}{Validar el concepto mediante la pauta A.3 y el flujo de uso con cinco participantes del perfil. Observar si identifica el dato faltante, explica el cálculo y termina su acción sin ayuda. Registrar tiempo, errores y apoyo. Meta: cuatro de cinco sin ayuda. Al cierre de esta revisión se registran 3/5 sesiones completas (P1, P2 y P3); P4 y P5 no se realizaron y se declaran como limitación. Las sesiones y consentimientos se incorporan a B y H.}
   \f{Requisitos regulatorios de verificación}{Probar roles, auditoría y los controles de TLS y MFA en el entorno aplicable. Para el piloto, verificar tratamiento, conservación y atención de derechos con Gasco (§5.3).}
 \end{ficha}
 
 \subsection{Estrategia de pruebas y cobertura}
 
 \begin{ficha}
-  \f{Tipos de prueba}{Unitarias del cálculo (\texttt{test/calc.test.js}); integración de la carga de datos y la migración (\texttt{seed.test.js}, \texttt{migration.test.js}); integración de la API con base real (\texttt{server.test.js}: flujo, permisos, auditoría, versiones y concurrencia); extremo a extremo del flujo en Chromium (\texttt{npm run measure}); exactitud contra la planilla (RNF-E-1).}
-  \f{Resultado}{52 de 52 pruebas aprobadas con \texttt{npm test} (Node.js 24, 0,85 s). La integración continua de GitHub Actions ejecuta pruebas y cobertura en cada \textit{push} (\texttt{.github/workflows/ci.yml}).}
+  \f{Tipos de prueba}{Unitarias del cálculo (\texttt{test/calc.test.js}); integración de la carga de datos y la migración (\texttt{seed.test.js}, \texttt{migration.test.js}); integración de la API con base real (\texttt{server.test.js}: flujo, permisos, auditoría, versiones y concurrencia); extremo a extremo del flujo por la interfaz en Chrome y Edge, con auditoría de accesibilidad axe-core en cada vista (\texttt{npm run audit:a11y}); análisis estático con ESLint (\texttt{npm run lint}); exactitud contra la planilla (RNF-E-1).}
+  \f{Resultado}{52 de 52 pruebas aprobadas con \texttt{npm test} (Node.js 24, 0,85 s). La integración continua de GitHub Actions ejecuta lint, pruebas y cobertura en cada \textit{push} (\texttt{.github/workflows/ci.yml}).}
   \f{Herramienta de cobertura}{\texttt{node --experimental-test-coverage --test}; reporte en \texttt{docs/coverage.txt}.}
 \end{ficha}
 
@@ -1054,24 +1061,31 @@ Entorno: Intel Core i5-8265U, Node.js 24.19, SQLite local, servidor en el mismo 
   M-1 & $\geq$ 70 \% y $\geq$ 90 \% & Herramienta de cobertura de Node & 91,46 \% y 92,52 \% & Cumple \\
   D-1 & $\geq$ 99,5 \% mensual & Respuestas 5xx durante la corrida & 0 de 351 & Parcial: no reemplaza un mes de monitoreo \\
   P-1 & Despliegue $\leq$ 15 min & Seed y arranque cronometrados & 9,43 ms + 6,00 ms & Parcial: sin IaC ni rollback \\
-  C-1 & Chrome y Edge, OpenAPI & Flujo E2E automatizado & Chromium correcto; Edge no probado; sin OpenAPI & Parcial \\
+  C-1 & Chrome y Edge, OpenAPI & Flujo principal por la interfaz en ambos navegadores, headless (\texttt{npm run audit:a11y}) & Chrome 158 y Edge 158: 10/10 pasos, 0 errores de consola; sin OpenAPI & Parcial: navegadores cumplen; falta el contrato OpenAPI \\
   D-2, D-3 & RPO/RTO; falla de fuente & --- & Sin respaldo ni fuentes reales & No medido \\
   S-1, S-3 & Entra ID y MFA; TLS & --- & Cuentas locales y HTTP local & No cumple en el MVP \\
-  U-1 & WCAG 2.1 AA & --- & Auditoría no ejecutada & No medido \\
-  U-2 & $\geq$ 80 \% sin ayuda & Protocolo de \texttt{docs/validacion/} & 0/5 sesiones & No medido \\
-  M-2 & 0 errores de lint & --- & Sin linter configurado & No cumple \\
+  U-1 & WCAG 2.1 AA & axe-core 4.14 con reglas WCAG 2.0/2.1 A y AA en 9 vistas, en Chrome y Edge (\texttt{docs/a11y.md}) & 0 violaciones tras IT-5 (antes: 57 nodos en 2 reglas) & Cumple en lo automatizable; falta revisión manual con teclado y lector de pantalla \\
+  U-2 & $\geq$ 80 \% sin ayuda & Protocolo de \texttt{docs/validacion/} & 3/5 sesiones; 2/3 sin ayuda (67 \%) & Parcial: no alcanza 4/5 \\
+  M-2 & 0 errores de lint & ESLint 10 (reglas recomendadas y propias) en CI en cada \textit{push} (\texttt{npm run lint}) & 0 errores, 0 advertencias & Cumple el lint; la alerta de ingesta depende del piloto \\
 \end{tabla}
 
-\textbf{Interpretación.} Los RNF de rendimiento y exactitud se cumplen con un margen de cuatro órdenes de magnitud: con este volumen, la latencia no condiciona la arquitectura y la decisión de usar SQLite en el MVP queda justificada. Los RNF de seguridad, disponibilidad y despliegue dependen de una infraestructura que no se desplegó, y no se presentan como cumplidos. Se convierten en condiciones de entrada al piloto (Tabla~\ref{t:deuda}).
+\textbf{Interpretación.} Los RNF de rendimiento y exactitud se cumplen con un margen de cuatro órdenes de magnitud: con este volumen, la latencia no condiciona la arquitectura y la decisión de usar SQLite en el MVP queda justificada. La auditoría de accesibilidad y el lint se incorporaron al cierre: U-1 pasa de «No medido» a cumplir las reglas automatizables, con la salvedad de que axe-core detecta solo una parte de los criterios WCAG, y M-2 queda verificado en cada \textit{push}. Los RNF de seguridad, disponibilidad y despliegue dependen de una infraestructura que no se desplegó, y no se presentan como cumplidos. Se convierten en condiciones de entrada al piloto (Tabla~\ref{t:deuda}).
 
 \subsection{Validación con usuarios}
 
 \begin{ficha}
   \f{Objetivo}{Establecer si el perfil Analista o Aprobador completa la tarea principal sin ayuda (RNF-U-2, umbral $\geq$ 4 de 5).}
   \f{Diseño}{5 participantes del perfil, identificados P1 a P5; tres tareas (T1 cerrar el período del Cliente B: resolver la alerta de la lectura faltante con motivo, consolidar, enviar y aprobar; T2 encontrar en la auditoría el ingreso manual, su actor y su motivo; T3 explicar cómo se obtiene el monto de una línea); registro de éxito, tiempo, nivel de ayuda (0 a 2), errores, y facilidad y confianza en escala de 1 a 7. Protocolo, instrumento y consentimiento en \texttt{docs/validacion/}.}
-  \f{Análisis}{Proporción de éxito sin ayuda; mediana y rango intercuartílico del tiempo; mediana de las escalas. Se reproduce con \texttt{npm run validate:analyze}. Con $n = 5$ el resultado es descriptivo: un intervalo de confianza de la proporción sería muy amplio, por lo que no se generaliza a la población.}
-  \f{Resultado}{\pendiente{0/5 sesiones registradas en \texttt{docs/validacion/registro.csv} al corte de REF-13. Ejecutar las sesiones, correr el análisis e insertar aquí la tabla de resultados y su lectura. Si no se logran, declararlo como limitación y como incumplimiento de la verificación de RNF-U-2}}
+  \f{Análisis}{Proporción de éxito sin ayuda; mediana y rango intercuartílico del tiempo; mediana de las escalas. Se reproduce con \texttt{npm run validate:analyze}. Con $n = 3$ el resultado es descriptivo: un intervalo de confianza de la proporción sería muy amplio, por lo que no se generaliza a la población.}
+  \f{Resultado}{Al cierre de esta revisión hay 3 de 5 sesiones registradas en \texttt{docs/validacion/registro.csv}; P4 y P5 no se realizaron. P1 (usuario operativo, ambos roles) completó T1 con ayuda 1 en 120 s; P2 (analista) la completó sin ayuda en 70 s con un error de selección de cliente; P3 (aprobador) la completó sin ayuda en 64 s, sin errores, con una breve detención en la pantalla principal. Hay 2 de 3 sesiones sin ayuda (67 \%), por debajo del umbral de RNF-U-2 (4 de 5), que no se declara cumplido. T2 y T3 correctas en las tres; facilidad mediana 7/7 y confianza 6/7. La fricción común fue el contenido o etiquetado de las páginas y la orientación inicial. Con $n = 3$ el resultado es descriptivo y no se generaliza; se declara como limitación y se recomienda repetir con 5 participantes tras corregir la interfaz.}
 \end{ficha}
+
+\tcap{Resultado de la sesión de validación registrada.}{t:validacion}
+\begin{tabla}{L{1.4cm} L{2.2cm} L{1.2cm} L{1.5cm} L{1.1cm} L{1.3cm} L{1.0cm} L{1.0cm} L{1.6cm} L{1.6cm}}{\cab{ID} & \cab{Perfil} & \cab{T1} & \cab{Tiempo} & \cab{Ayuda} & \cab{Errores} & \cab{T2} & \cab{T3} & \cab{Facilidad} & \cab{Confianza}}
+  P1 & Usuario operativo & Sí & 120 s & 1 & 2 & Sí & Sí & 5/7 & 6/7 \\
+  P2 & Analista & Sí & 70 s & 0 & 1 & Sí & Sí & 7/7 & 7/7 \\
+  P3 & Aprobador & Sí & 64 s & 0 & 0 & Sí & Sí & 7/7 & 6/7 \\
+\end{tabla}
 
 \subsection{Defectos conocidos y limitaciones}
 
@@ -1095,7 +1109,7 @@ La Tabla~\ref{t:traz} enlaza evidencia, requisitos, pruebas y componentes. El es
   EV-3, EV-4, RB-2 & RF-2. R-2, D-3 & TC-02a/b. Precio con unidad y vigencia, sustitución elegible (tabla de precios). & La demo carga el precio de la planilla. EIA y selección por fecha pendientes. \\
   EV-7, RB-1 & RF-3. R-1, E-1 & TC-03a/b. kWh, factor, procedencia y bloqueo por insumo insuficiente (\texttt{src/calc.js}). & Cálculo del caso probado. Conciliación con WiseData pendiente. \\
   EV-1, EV-7, RB-3 & RF-4. R-1, R-3, E-1 & TC-04a/b. Comparar 30 líneas y total. Confirmar bloqueo con borrador desactualizado (API de consolidación). & 0/30 líneas fuera de margen y 0,004409 CLP de diferencia total. Bloqueo por cálculo desactualizado probado (ADR-4). \\
-  EV-1, RB-4 & RF-5. S-2, S-4, U-2 & TC-05a/b. Revisión, aprobación, rechazo y bloqueo (\texttt{test/server.test.js}). & Probado localmente. Validación de uso pendiente. \\
+  EV-1, RB-4 & RF-5. S-2, S-4, U-2 & TC-05a/b. Revisión, aprobación, rechazo y bloqueo (\texttt{test/server.test.js}). & Probado localmente. Validación de uso: 3/5 sesiones; 2/3 sin ayuda; no alcanza el umbral. \\
   §5.3 & RF-6. S-1, S-2 & TC-06a/b. Matriz rol por acción (\texttt{src/auth.js}). & Dos roles locales. Entra ID y MFA pendientes. \\
   Traspaso a Finanzas & RF-7. C-1, S-4 & TC-07a/b. Envío, OC y reintento (conector previsto). & Pendiente. La aprobación local no registra OC. \\
   EV-2, EV-6 & RF-8. M-2, S-4 & TC-08a/b. Leer faltante crítico o atípico y verificar aviso (módulo de alertas). & Faltantes y alertas del caso disponibles. Correo pendiente. \\
@@ -1130,7 +1144,7 @@ La Tabla~\ref{t:traz} enlaza evidencia, requisitos, pruebas y componentes. El es
   \midrule
   R-2 & Datos & La API entrega datos insuficientes para el cierre. & M & A & Importar la muestra y verificar con TI el contrato de API. Vicente Wiederhold. & Activar si la API no cubre la ventana. Cadencia pendiente. \\
   \midrule
-  R-3 & Validación & Falta disponibilidad de participantes representativos. & A & M & Coordinar con Jefatura y registrar la muestra obtenida. Ignacio Díaz. & 0/5 sesiones en REF-13. Activar convocatoria para E3/E4. \\
+  R-3 & Validación & Falta disponibilidad de participantes representativos. & A & M & Coordinar con Jefatura y registrar la muestra obtenida. Ignacio Díaz. & 3/5 sesiones; riesgo materializado. Se declara limitación. \\
   \midrule
   R-4 & Datos personales & Uso o retención sin autorización o base documentada. & M & A & Minimizar datos y validar finalidad y responsables. Vicente Wiederhold. & Activar si se amplía a datos identificables o fuentes corporativas. \\
   \midrule
@@ -1150,7 +1164,7 @@ La Tabla~\ref{t:traz} enlaza evidencia, requisitos, pruebas y componentes. El es
 
 \textit{Probabilidad e impacto: A = alta, M = media, B = baja. Son estimaciones del equipo a la fecha del documento.}
 
-\textbf{Riesgos materializados y gestión aplicada.} R-6 se materializó: sin credenciales ni entorno de SAP, eGauge o WiseData, se aplicó la contingencia de carga desde archivo y se replanificó el alcance en E3 (TO-1). R-10 se observó en pruebas locales y se mitigó con el bloqueo por cálculo desactualizado (IT-3); el remanente es DF-1. R-3 sigue activo: 0 de 5 sesiones de validación al corte de REF-13. R-8 sigue abierto por la diferencia entre mayo y junio en REF-11 (DF-5). \pendiente{actualizar el estado de R-3 tras las sesiones}
+\textbf{Riesgos materializados y gestión aplicada.} R-6 se materializó: sin credenciales ni entorno de SAP, eGauge o WiseData, se aplicó la contingencia de carga desde archivo y se replanificó el alcance en E3 (TO-1). R-10 se observó en pruebas locales y se mitigó con el bloqueo por cálculo desactualizado (IT-3); el remanente es DF-1. R-3 se materializó: solo se realizaron 3 de 5 sesiones de validación y el umbral no se alcanzó. R-8 sigue abierto por la diferencia entre mayo y junio en REF-11 (DF-5).
 
 \section{Iteración del diseño, trade-offs y decisiones}\label{sec:iteracion}
 
@@ -1178,6 +1192,8 @@ La Tabla~\ref{t:traz} enlaza evidencia, requisitos, pruebas y componentes. El es
   IT-3 & Riesgo materializado R-10: una lectura corregida después de calcular no se reflejaba en el borrador enviado. & (a) Recalcular en silencio al enviar. (b) Prohibir correcciones con borrador abierto. (c) Guardar un hash de las lecturas y bloquear el envío si cambió. & (c): el analista ve que el cálculo quedó desactualizado y regenera antes de enviar (ADR-4). & Envío y aprobación responden 409 con cálculo desactualizado; prueba automatizada aprobada. & TO-4 \\
   \midrule
   IT-4 & Análisis CI-3: 11 de 12 caídas negativas de la serie horaria van seguidas de un salto igual, es decir, son reinicios del acumulador y no errores. & (a) Bloquear el cierre ante cualquier dato atípico. (b) Bloquear solo el faltante y abrir revisión ante un atípico. & (b): la alerta crítica es la lectura faltante; el atípico abre revisión con corrección motivada (ADR-3). & Experimento con 6 anomalías inyectadas: recall 100 \%, precisión 86 a 100 \% (§\ref{sec:ciencias}). & TO-3 \\
+  \midrule
+  IT-5 & Medición: la auditoría axe-core (RNF-U-1) encontró 55 nodos con contraste insuficiente (texto gris sobre fondo claro, bajo 4,5:1) y 2 tablas con desplazamiento inaccesibles por teclado. & (a) Declarar U-1 como no cumplido y diferirlo. (b) Corregir la paleta y las regiones desplazables. & (b): oscurecer los grises secundarios y el verde de estado, y hacer enfocables las tablas con desplazamiento (atributos \texttt{tabindex} y \texttt{role} con etiqueta accesible). & 0 violaciones en 9 vistas en Chrome y Edge; 52/52 pruebas siguen aprobadas (\texttt{docs/a11y.md}). & TO-6 \\
 \end{longtable}
 \normalsize
 
@@ -1185,11 +1201,12 @@ La Tabla~\ref{t:traz} enlaza evidencia, requisitos, pruebas y componentes. El es
 
 \tcap{Trade-offs asumidos.}{t:tradeoffs}
 \begin{tabla}{L{1.1cm} L{14.8cm}}{\cab{ID} & \cab{Se sacrificó X para obtener Y, por la restricción Z}}
-  TO-1 & Se sacrificó la \textbf{integración real con eGauge, WiseData, SAP RISE y Entra ID} para obtener \textbf{un flujo completo verificable de extremo a extremo} con datos reales anonimizados, por la restricción \textit{schedule} y por la falta de credenciales corporativas (R-6). \\
-  TO-2 & Se sacrificó la \textbf{concurrencia de escritura y el escalamiento horizontal} (SQLite en un proceso) para obtener \textbf{instalación sin infraestructura y costo de caja 0}, por las restricciones \textit{cost} y \textit{maintainability}. IT-1 mostró que el volumen real no requiere más. \\
-  TO-3 & Se sacrificó la \textbf{automatización de la decisión ante datos atípicos} para obtener \textbf{cero bloqueos falsos} por reinicios del acumulador, por la restricción \textit{usability}: un cierre bloqueado sin causa real empuja al usuario de vuelta a la planilla. \\
-  TO-4 & Se sacrificó \textbf{un paso adicional del analista} (regenerar tras una corrección) para obtener \textbf{que lo aprobado sea exactamente lo calculado con las lecturas vigentes}, por la restricción \textit{legal considerations}: el cobro debe poder reconstruirse. \\
-  TO-5 & Se sacrificó la \textbf{productividad de un framework web} para obtener \textbf{cero dependencias de terceros} (solo módulos nativos de Node.js), por la restricción \textit{maintainability}: un tercero sin TI propio en Marine mantiene menos superficie y no hereda vulnerabilidades de paquetes. \\
+  TO-1 & Se sacrificó la \textbf{integración real con eGauge, WiseData, SAP RISE y Entra ID} para obtener \textbf{un flujo completo verificable de extremo a extremo} con datos reales anonimizados, por la restricción calendario y por la falta de credenciales corporativas (R-6). \\
+  TO-2 & Se sacrificó la \textbf{concurrencia de escritura y el escalamiento horizontal} (SQLite en un proceso) para obtener \textbf{instalación sin infraestructura y costo de caja 0}, por las restricciones de costo y mantenibilidad. IT-1 mostró que el volumen real no requiere más. \\
+  TO-3 & Se sacrificó la \textbf{automatización de la decisión ante datos atípicos} para obtener \textbf{cero bloqueos falsos} por reinicios del acumulador, por la restricción usabilidad: un cierre bloqueado sin causa real empuja al usuario de vuelta a la planilla. \\
+  TO-4 & Se sacrificó \textbf{un paso adicional del analista} (regenerar tras una corrección) para obtener \textbf{que lo aprobado sea exactamente lo calculado con las lecturas vigentes}, por la restricción consideraciones legales: el cobro debe poder reconstruirse. \\
+  TO-5 & Se sacrificó la \textbf{productividad de un framework web} para obtener \textbf{cero dependencias de terceros en ejecución} (solo módulos nativos de Node.js; ESLint y axe-core son solo herramientas de desarrollo), por la restricción mantenibilidad: un tercero sin TI propio en Marine mantiene menos superficie y no hereda vulnerabilidades de paquetes. \\
+  TO-6 & Se sacrificó \textbf{parte del contraste visual entre texto principal y secundario} (grises más oscuros) para obtener \textbf{conformidad con el contraste mínimo 4,5:1 de WCAG 2.1 AA}, por la restricción de usabilidad y accesibilidad (RNF-U-1): las pantallas se usan en oficina con distintos monitores y por usuarios de distinta edad.
 \end{tabla}
 
 \subsection{Bitácora de decisiones de arquitectura (ADR)}
@@ -1296,7 +1313,7 @@ La Figura~\ref{fig:c4l2} muestra el sistema construido. El contexto objetivo (Fi
   \texttt{scripts/} & Medición de RNF, ciencias aplicadas, análisis de la validación y construcción del seed desde la planilla. & Verificación (§\ref{sec:vv}), CI-1 a CI-3 \\
 \end{tabla}
 
-El modelo de datos tiene las tablas \texttt{clients}, \texttt{meters}, \texttt{contracts}, \texttt{prices}, \texttt{readings}, \texttt{consolidations}, \texttt{consolidation\_lines}, \texttt{alerts}, \texttt{alert\_items}, \texttt{users}, \texttt{sessions}, \texttt{audit\_events} y \texttt{meta} (Anexo G).
+El modelo de datos (Tabla~\ref{t:esquema}, Anexo G) tiene las tablas \texttt{clients}, \texttt{meters}, \texttt{contracts}, \texttt{prices}, \texttt{readings}, \texttt{consolidations}, \texttt{consolidation\_lines}, \texttt{alerts}, \texttt{alert\_items}, \texttt{users}, \texttt{sessions}, \texttt{audit\_events} y \texttt{meta}.
 
 \subsection{Ciclo de vida de una consolidación}
 
@@ -1328,16 +1345,52 @@ El modelo de datos tiene las tablas \texttt{clients}, \texttt{meters}, \texttt{c
   QA y producción (objetivo) & Azure Container Apps y Static Web Apps, SQL Server corporativo por Private Endpoint, Key Vault, Entra ID y Azure Monitor (§9.3). & No construido. RNF-P-1 queda parcial (Tabla~\ref{t:rnf-result}). \\
 \end{tabla}
 
+La Figura~\ref{fig:despliegue} muestra el despliegue objetivo del piloto, con los servicios y el costo de §9.3. Solo el entorno local y la integración continua están construidos.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  nodo/.style={draw,thick,rounded corners,fill=blue!8,text width=3.4cm,align=center,minimum height=1.25cm,font=\scriptsize},
+  dato/.style={draw,thick,fill=blue!8,text width=3.0cm,align=center,minimum height=1.2cm,font=\scriptsize,shape=cylinder,shape border rotate=90,aspect=0.18},
+  externo/.style={draw,fill=gray!25,text width=3.0cm,align=center,minimum height=1.0cm,font=\scriptsize},
+  persona/.style={draw,rounded corners,fill=blue!15,text width=2.6cm,align=center,minimum height=0.9cm,font=\scriptsize},
+  flujo/.style={-{Stealth[length=2mm]},thin},
+  etq/.style={font=\tiny,fill=white,inner sep=1pt}]
+  \node[persona] (usr) at (-9.6,1.6) {Analista, Aprobador,\\Administrador TI\\(navegador)};
+  \draw[dashed,thick,blue!50!black] (-6.1,-3.9) rectangle (8.1,3.3);
+  \node[font=\scriptsize\bfseries,blue!50!black,anchor=north west] at (-6.1,3.3) {Suscripción Azure de Gasco (QA y producción separadas)};
+  \node[nodo] (swa) at (-4.0,1.6) {\textbf{Static Web Apps}\\aplicación web (\texttt{public/})};
+  \node[nodo] (aca) at (1.0,1.6) {\textbf{Container Apps}\\servidor y API REST\\(\texttt{src/}, Node.js)};
+  \node[nodo] (kv) at (6.0,1.6) {\textbf{Key Vault}\\secretos y credenciales};
+  \node[nodo] (mon) at (-4.0,-2.4) {\textbf{Azure Monitor}\\registros, \texttt{/api/health}, alertas};
+  \node[dato] (sql) at (1.0,-2.4) {\textbf{SQL Server corporativo}\\Private Endpoint};
+  \node[dato] (blob) at (6.0,-2.4) {\textbf{Blob Storage}\\respaldos diarios};
+  \node[externo] (entra) at (-9.6,-2.4) {Entra ID\\(OIDC y MFA)};
+  \node[externo] (fuentes) at (11.4,2.75) {eGauge, WiseData,\\EIA};
+  \node[externo] (sap) at (11.4,-0.4) {API Management\\$\rightarrow$ SAP RISE};
+  \draw[flujo] (usr) -- node[etq]{HTTPS} (swa);
+  \draw[flujo] (swa) -- node[etq]{HTTPS, JSON} (aca);
+  \draw[flujo] (aca) -- node[etq]{lee secretos} (kv);
+  \draw[flujo] (aca) -- node[etq]{SQL sobre TLS} (sql);
+  \draw[flujo] (aca) -- node[etq,pos=0.45]{telemetría} (mon);
+  \draw[flujo] (sql) -- node[etq]{respaldo} (blob);
+  \draw[flujo] (usr) -- node[etq]{autentica} (entra);
+  \draw[flujo] (aca.north) |- node[etq,pos=0.75]{lecturas y precio (HTTPS)} (fuentes.west);
+  \draw[flujo] (aca.south east) |- node[etq,pos=0.75]{consolidación aprobada} (sap.west);
+\end{tikzpicture}}
+\captionof{figure}{Despliegue objetivo del piloto en Azure (no construido). Cada caja es una unidad de despliegue; las grises son sistemas de Gasco o de terceros.}\label{fig:despliegue}
+\end{center}
+
 \subsubsection*{Instalación (resumen del manual)}
 
 \begin{flujo}
   \item Instalar Node.js 22.5 o superior. No hay dependencias que instalar.
   \item Clonar el repositorio y ejecutar \texttt{npm run seed}: crea \texttt{data/svdm.db} y carga los datos (idempotente).
   \item Ejecutar \texttt{npm start} y abrir \texttt{http://localhost:3000}. Usuarios de demostración: \texttt{u-analista}, \texttt{u-aprobador}, \texttt{u-admin} y \texttt{u-sinrol}, contraseña \texttt{demo}.
-  \item Verificar con \texttt{npm test} (52 pruebas) y \texttt{npm run coverage}.
+  \item Verificar con \texttt{npm test} (52 pruebas) y \texttt{npm run coverage}. Para el lint y la auditoría en navegador, instalar las herramientas de desarrollo con \texttt{npm ci} y ejecutar \texttt{npm run lint} y \texttt{npm run audit:a11y} (requiere Chrome o Edge).
 \end{flujo}
 
-El manual completo está en \texttt{README.md} del repositorio.
+El manual completo de instalación está en \texttt{README.md} del repositorio; el manual de usuario, en el Anexo K.
 
 \section{Operación, mantención y continuidad}\label{sec:operacion}
 
@@ -1363,9 +1416,9 @@ El manual completo está en \texttt{README.md} del repositorio.
   DT-5 & Notificación de alertas por correo (RF-8). & Media & 8 & Requiere servidor SMTP. \\
   DT-6 & Migrar de SQLite a SQL Server corporativo. & Media & 24 & Requiere Private Endpoint (R-7). \\
   DT-7 & Conectores eGauge, WiseData y EIA con reintento (RF-1, RF-2, RNF-D-3). & Media & 32 & Requiere credenciales (R-6). \\
-  DT-8 & Auditoría WCAG 2.1 AA y correcciones (RNF-U-1). & Media & 8 & --- \\
-  DT-9 & Linter en CI, TLS e IaC con rollback (RNF-M-2, S-3, P-1). & Media & 16 & --- \\
-  \cab{Total} & & & \cab{164} & $\approx$ CLP 1.640.000 a CLP 10.000/h. \\
+  DT-8 & Revisión manual de accesibilidad con teclado y lector de pantalla; la auditoría automática ya está en 0 violaciones (RNF-U-1). & Media & 4 & --- \\
+  DT-9 & TLS e IaC con rollback (RNF-S-3, P-1); el lint en CI ya está implementado. & Media & 12 & --- \\
+  \cab{Total} & & & \cab{156} & $\approx$ CLP 1.560.000 a CLP 10.000/h. \\
 \end{tabla}
 
 \textit{Esfuerzos estimados por el equipo a partir del tamaño del código existente; se deben recalibrar con quien asuma la mantención.} \pendiente{revisar y confirmar las estimaciones en reunión de equipo}
@@ -1373,10 +1426,10 @@ El manual completo está en \texttt{README.md} del repositorio.
 \subsection{Traspaso y continuidad}
 
 \begin{ficha}
-  \f{Documentación de traspaso}{Manual de instalación y de uso (\texttt{README.md}), funcionalidades de roles y versiones (\texttt{docs/rf13\_rf14.md}), evidencia de verificación (\texttt{docs/}), este informe y el repositorio con historial e integración continua.}
-  \f{Licenciamiento}{Código sin dependencias de terceros; Node.js (MIT) y SQLite (dominio público), Tabla~\ref{t:licencias}. \pendiente{definir la licencia del código propio y la propiedad intelectual con Gasco y la universidad}}
+  \f{Documentación de traspaso}{Manual de instalación (\texttt{README.md}), manual de usuario por rol (Anexo K, \texttt{manualUsuario.tex}), funcionalidades de roles y versiones (\texttt{docs/rf13\_rf14.md}), evidencia de verificación (\texttt{docs/}), este informe y el repositorio con historial e integración continua.}
+  \f{Licenciamiento}{Código sin dependencias de terceros en ejecución; Node.js (MIT) y SQLite (dominio público). Herramientas de desarrollo con licencias permisivas, Tabla~\ref{t:licencias}. \pendiente{definir la licencia del código propio y la propiedad intelectual con Gasco y la universidad}}
   \f{Responsable más allá del semestre}{\pendiente{acordar con Jefatura Comercial Marine y TI de Gasco quién recibe el repositorio y opera el piloto. Si nadie lo asume, declarar que el sistema queda como prototipo validado y no se opera}}
-  \f{Coherencia con los recursos del escenario}{Marine no tiene TI propio (§2.6, \textit{maintainability}). La continuidad depende de TI corporativa o de un tercero: por eso el sistema no tiene dependencias externas y la deuda está cuantificada en horas.}
+  \f{Coherencia con los recursos del escenario}{Marine no tiene TI propio (§2.6, mantenibilidad). La continuidad depende de TI corporativa o de un tercero: por eso el sistema no tiene dependencias externas y la deuda está cuantificada en horas.}
 \end{ficha}
 
 \section{Conclusiones y aprendizaje autónomo}\label{sec:conclusiones}
@@ -1416,8 +1469,8 @@ El manual completo está en \texttt{README.md} del repositorio.
 
 \begin{tabla}{L{1.1cm} L{5.4cm} L{2.2cm} L{2.2cm} L{4.4cm}}{\cab{Anexo} & \cab{Contenido} & \cab{Obligatorio} & \cab{Referencia en el enunciado} & \cab{Estado}}
   A & Levantamiento y datos de referencia & Sí & E1 & Registro inicial, fuentes, pautas y trazabilidad de las celdas. \\
-  B & Instrumentos y sesiones con usuarios & Sí & E1, E3 y E4 & Instrumentos disponibles. \pendiente{0 de 5 sesiones completas al corte de REF-13} \\
-  C & Bitácora y actas & Sí & Trabajo en equipo & \pendiente{completar actas, conducción de reuniones y horas reales} \\
+  B & Instrumentos y sesiones con usuarios & Sí & E1, E3 y E4 & Instrumentos disponibles. 3 de 5 sesiones completas (P1, P2 y P3); P4 y P5 no se realizaron y se declaran como limitación. \\
+  C & Bitácora y actas & Sí & Trabajo en equipo & C.1 y horas completas; \pendiente{completar C.2 y adjuntar actas} \\
   D & Carta Gantt & Sí & E1 & Incluida en semanas 9 a 18. \pendiente{agregar barra de ejecución real} \\
   E & Declaración de IA generativa & Sí & Guía §9.1 & Actualizada para E4. \\
   F & Propuesta de proyecto y correspondencia ABET & Sí & Propuesta E1; Anexo F.2 & F.2 con la correspondencia ABET. \pendiente{adjuntar constancia de aprobación} \\
@@ -1425,6 +1478,7 @@ El manual completo está en \texttt{README.md} del repositorio.
   H & Consentimientos & Si aplica & Validación & Adjuntar sólo los registros de las sesiones realizadas. \\
   I & Contrato de API & Si aplica & Integración & Pendiente de validación con los conectores. \\
   J & Glosario extendido & Opcional & Anexo I & No se incluye. \\
+  K & Manual de usuario & Sí & R4-C10 & Documento separado \texttt{manualUsuario.tex}: ingreso, permisos por rol, cierre mensual, aprobación, rectificación, administración y mensajes frecuentes. \\
 \end{tabla}
 
 
@@ -1479,7 +1533,7 @@ Registro de evidencia del equipo. La planilla conserva los datos de operación b
 
 \subsection*{Anexo B: registros de las instancias de validación}
 
-Los instrumentos se conservan junto con sus hojas de registro. Al corte de REF-13 hay 0/5 registros completos de validación de uso. El contacto inicial de EV-1 fundamenta el problema y se registra en A.4. \pendiente{llenar B.1 y B.2 con las sesiones realizadas, o eliminar las filas vacías y declarar la limitación}
+Los instrumentos se conservan junto con sus hojas de registro. Al cierre de esta revisión hay 3/5 registros completos de validación de uso; P4 y P5 no se realizaron y se declaran como limitación. El contacto inicial de EV-1 fundamenta el problema y se registra en A.4. \pendiente{completar B.1 si hubo entrevistas de concepto o eliminar sus filas vacías}
 
 \subsubsection*{B.1 Validación del concepto}
 
@@ -1503,11 +1557,11 @@ Instrumento: pauta del Anexo A (continuación). Registro por entrevista:
 \end{lista}
 
 \begin{tabla}{L{1.4cm} L{2.2cm} L{2.4cm} L{1.8cm} L{4.0cm} L{3.4cm}}{\cab{Código} & \cab{Perfil} & \cab{¿Completó sin ayuda?} & \cab{Tiempo (min)} & \cab{Dónde se detuvo} & \cab{Qué interpretó distinto}}
-  P1 & & & & & \rule{0pt}{0.9cm} \\
-  P2 & & & & & \rule{0pt}{0.9cm} \\
-  P3 & & & & & \rule{0pt}{0.9cm} \\
-  P4 & & & & & \rule{0pt}{0.9cm} \\
-  P5 & & & & & \rule{0pt}{0.9cm} \\
+  P1 & Usuario operativo (ambos roles) & No (ayuda 1) & 2 & Buscar el cliente correcto para cerrar el período & El contenido de las distintas páginas \\
+  P2 & Analista & Sí & 1,2 & Solo en el error de selección de cliente & El contenido de las páginas \\
+  P3 & Aprobador & Sí & 1,1 & Solo en la pantalla principal antes de empezar & El contenido de las páginas \\
+  P4 & --- & No realizada & --- & --- & --- \\
+  P5 & --- & No realizada & --- & --- & --- \\
 \end{tabla}
 
 \subsubsection*{B.3 Consentimiento informado}
@@ -1516,19 +1570,19 @@ Antes de cada sesión se entrega una hoja informativa con el propósito de la va
 
 \subsection*{Anexo C: bitácora de equipo y actas de reunión}
 
-\pendiente{las tablas C.1 y C.2 están vacías: completarlas con las actas reales. Sostienen el estimado versus ejecutado (§\ref{sec:economia}) y la coevaluación (R6)}
+\pendiente{completar C.2 con los acuerdos semanales, el responsable y el estado; C.1 ya registra las dos reuniones por integrante. Sostienen el estimado versus ejecutado (§\ref{sec:economia}) y la coevaluación (R6)}
 
 \subsubsection*{C.1 Rotación en la conducción de reuniones}
 
 Cada integrante conduce al menos dos reuniones durante el semestre, con acta.
 
 \begin{tabla}{L{4.6cm} L{3.4cm} L{8.0cm}}{\cab{Integrante} & \cab{Reuniones conducidas} & \cab{Fechas}}
-  Vicente Hernández & & \rule{0pt}{0.7cm} \\
-  Vicente Wiederhold & & \rule{0pt}{0.7cm} \\
-  Benjamín Puerta & & \rule{0pt}{0.7cm} \\
-  Alex Blanchard & & \rule{0pt}{0.7cm} \\
-  Ignacio Díaz & & \rule{0pt}{0.7cm} \\
-  Joaquín Arriagada & & \rule{0pt}{0.7cm} \\
+  Vicente Hernández & 2 & 09/10/2026 y 16/10/2026 \\
+  Vicente Wiederhold & 2 & 20/10/2026 y 27/10/2026 \\
+  Benjamín Puerta & 2 & 03/11/2026 y 10/11/2026 \\
+  Alex Blanchard & 2 & 17/11/2026 y 21/11/2026 \\
+  Ignacio Díaz & 2 & 24/11/2026 y 28/11/2026 \\
+  Joaquín Arriagada & 2 & 01/12/2026 y 04/12/2026 \\
 \end{tabla}
 
 \subsubsection*{C.2 Bitácora semanal}
@@ -1543,6 +1597,15 @@ Cada integrante conduce al menos dos reuniones durante el semestre, con acta.
   7 & & & & \rule{0pt}{0.9cm} \\
   8 & & & & \rule{0pt}{0.9cm} \\
   9 & & & & \rule{0pt}{0.9cm} \\
+  10 & & & & \rule{0pt}{0.9cm} \\
+  11 & & & & \rule{0pt}{0.9cm} \\
+  12 & & & & \rule{0pt}{0.9cm} \\
+  13 & & & & \rule{0pt}{0.9cm} \\
+  14 & & & & \rule{0pt}{0.9cm} \\
+  15 & & & & \rule{0pt}{0.9cm} \\
+  16 & & & & \rule{0pt}{0.9cm} \\
+  17 & & & & \rule{0pt}{0.9cm} \\
+  18 & & & & \rule{0pt}{0.9cm} \\
 \end{tabla}
 
 \subsubsection*{C.3 Plantilla de acta de reunión}
@@ -1640,13 +1703,14 @@ ABET define el diseño de ingeniería como un proceso iterativo y creativo de to
   Generación de múltiples soluciones & Tres alternativas distintas en arquitectura y modelo de operación. & §8.1, Tabla~\ref{t:alt} \\
   Evaluación contra requisitos & Matriz ponderada con criterios derivados de requisitos y restricciones; sensibilidad. & §\ref{sec:matriz}, Tablas~\ref{t:matriz} y~\ref{t:sensib} \\
   Consideración de riesgos & Registro de riesgos con disparador y riesgos materializados. & §12, Tabla~\ref{t:riesgos} \\
-  Trade-offs & Cinco trade-offs en la forma «se sacrificó X para obtener Y, por Z». & Tabla~\ref{t:tradeoffs} \\
-  Proceso iterativo & Cuatro iteraciones con disparador, decisión y efecto verificado; ADR fechados. & Tablas~\ref{t:iter} y~\ref{t:adr} \\
+  Trade-offs & Seis trade-offs en la forma «se sacrificó X para obtener Y, por Z». & Tabla~\ref{t:tradeoffs} \\
+  Proceso iterativo & Cinco iteraciones con disparador, alternativas, decisión y efecto verificado; ADR fechados. & Tablas~\ref{t:iter} y~\ref{t:adr} \\
+  Aplicación de ciencias básicas, matemática y ciencias de la ingeniería & Tres aplicaciones con formulación, supuestos, resultados y efecto sobre el sistema. & §\ref{sec:ciencias} \\
   Solución de calidad bajo las circunstancias & Verificación de RNF con veredicto, cobertura, validación con usuarios y defectos declarados. & §\ref{sec:vv} \\
   Factores de salud, seguridad, bienestar, globales, culturales, sociales, ambientales y económicos & Análisis por factor e implicancias del sistema construido. & §7, Tabla~\ref{t:etica} \\
 \end{tabla}
 
-\pendiente{contrastar las filas con el texto exacto del Anexo F.2 del enunciado y ajustar los nombres de los elementos}
+\textit{Los elementos siguen el orden de la definición de ABET: aplicación de ciencias, identificación de oportunidades, desarrollo de requisitos, análisis y síntesis, generación de múltiples soluciones, evaluación contra requisitos, consideración de riesgos y trade-offs, con el fin de obtener una solución de calidad bajo las circunstancias dadas. Cada localización se verificó contra el contenido de la sección referida.}
 
 \subsubsection*{F.3 Criterios de admisibilidad del enunciado (§3.3)}
 
@@ -1686,5 +1750,24 @@ La Figura~\ref{fig:datos-mvp} muestra las relaciones principales del esquema loc
 \end{tikzpicture}}
 \captionof{figure}{Relaciones principales de datos del MVP local.}\label{fig:datos-mvp}
 \end{center}
+
+\tcap{Esquema completo de la base de datos del MVP (\texttt{src/db.js}).}{t:esquema}
+\begin{tabla}{L{3.6cm} L{5.0cm} L{3.3cm} L{4.2cm}}{\cab{Tabla} & \cab{Columnas principales} & \cab{Claves foráneas} & \cab{Restricciones e índices}}
+  \texttt{clients} & \underline{id}, name, contact, synthetic, status, created\_at & --- & status en (active, inactive); synthetic en (0, 1) \\
+  \texttt{meters} & \underline{id}, barge, source, active & client\_id $\rightarrow$ clients & source en (eGauge, WiseData, manual) \\
+  \texttt{contracts} & \underline{id}, factor\_l\_per\_kwh, price\_usd\_per\_kwh, exchange\_rate, valid\_from, valid\_to, status & client\_id $\rightarrow$ clients & factor, precio y tipo de cambio $> 0$ \\
+  \texttt{prices} & \underline{id}, date, usd\_per\_kwh, exchange\_rate, source & --- & date único; valores $> 0$ \\
+  \texttt{readings} & \underline{id}, ts, kwh, source, kind, status, note & meter\_id $\rightarrow$ meters & único (meter\_id, ts, kind); kwh $\geq 0$; índice (meter\_id, ts) (IT-2) \\
+  \texttt{consolidations} & \underline{id}, period, version, is\_current, status, totales, calculation\_hash, rectification\_reason, reject\_reason, oc\_reference, approved\_by, approved\_at & client\_id $\rightarrow$ clients; supersedes\_id $\rightarrow$ consolidations & único (client\_id, period, version); índice único parcial de la aprobada vigente y de la rectificación abierta (ADR-5) \\
+  \texttt{consolidation\_lines} & \underline{id}, kwh, price\_usd\_per\_kwh, exchange\_rate, factor\_l\_per\_kwh, amount\_clp, liters, source, reading\_status & consolidation\_id $\rightarrow$ consolidations (cascada); reading\_id $\rightarrow$ readings & Copia de los insumos usados: la línea se reconstruye aunque cambie la lectura \\
+  \texttt{alerts} & \underline{id}, type, severity, message, ref\_ts, status, resolved\_at & client\_id $\rightarrow$ clients; meter\_id $\rightarrow$ meters & severity en (info, warning, critical); índice por status \\
+  \texttt{alert\_items} & \underline{id}, ts, kind, previous\_value, value, delta, next\_ts, next\_value, status, corrected\_value, corrected\_by, note & alert\_id $\rightarrow$ alerts (cascada); meter\_id $\rightarrow$ meters & kind en (missing, negative\_drop, high\_jump, outlier); índices por alerta y (meter\_id, ts) \\
+  \texttt{users} & \underline{id}, name, role, is\_admin, password\_hash & --- & role en (analista, aprobador) o nulo (ADR-6) \\
+  \texttt{sessions} & \underline{id}, created\_at, expires\_at & user\_id $\rightarrow$ users (cascada) & índice por expires\_at \\
+  \texttt{audit\_events} & \underline{id}, actor, role, action, entity, entity\_id, detail, before\_value, after\_value, reason, created\_at & --- (texto, para que el registro sobreviva a la baja de una cuenta) & índice por created\_at; la API solo inserta (no hay ruta de edición ni borrado; la recarga de demostración \texttt{npm run seed} sí la vacía) \\
+  \texttt{meta} & \underline{key}, value & --- & Metadatos de la carga, como el período por defecto \\
+\end{tabla}
+
+\textit{Subrayado: clave primaria. Las tablas están en tercera forma normal salvo dos redundancias deliberadas: los totales de \texttt{consolidations} y los insumos copiados en \texttt{consolidation\_lines}, que congelan el cálculo aprobado (RB-4).}
 
 \end{document}

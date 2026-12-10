@@ -24,7 +24,7 @@ Generado: `2026-11-19T01:54:25.463Z`
 | **RNF-M-1** | Cobertura ≥ 70 % global y ≥ 90 % en cálculo | `node --experimental-test-coverage --test` | global **91,46%**; cálculo **92,52%** | **Cumple** |
 | **RNF-D-1** | Disponibilidad ≥ 99,5 % mensual | Conteo de respuestas 5xx durante la corrida | 351 solicitudes; **0** errores 5xx | **Parcial**: no sustituye monitoreo mensual |
 | **RNF-P-1** | Despliegue local reproducible ≤ 15 min | Seed + arranque del servidor medidos | seed 9,43 ms + arranque 6,00 ms | **Parcial**: sin IaC ni rollback |
-| **RNF-C-1** | Chrome/Edge y contrato OpenAPI | Flujo E2E automatizado en Chromium | Flujo completo OK en Chromium; Edge no disponible | **Parcial** |
+| **RNF-C-1** | Chrome/Edge y contrato OpenAPI | Flujo principal por la interfaz en Chrome y Edge (`npm run audit:a11y`, `docs/a11y.md`) | Flujo completo OK en Chrome y Edge; sin contrato OpenAPI | **Parcial** |
 
 ## Latencia de API
 
@@ -48,9 +48,9 @@ Medición local sobre loopback (50 solicitudes por endpoint, tras 3 de calentami
 | **RNF-S-1** Entra ID + MFA | La autenticación local no usa Entra ID ni MFA | Integración OIDC con un tenant de prueba |
 | **RNF-S-3** TLS y cifrado | El MVP corre en HTTP local, sin TLS | Despliegue con TLS y verificación de cifrado en reposo |
 | **RNF-S-5** Cumplimiento legal | Falta validación con el área legal de Gasco | Revisión de base de licitud, retención y Ley 21.719 |
-| **RNF-U-1** WCAG 2.1 AA | No se ejecutó auditoría de accesibilidad | Lighthouse + axe sobre las vistas |
+| **RNF-U-1** WCAG 2.1 AA | axe-core: 0 violaciones automáticas en 9 vistas (`docs/a11y.md`); falta revisión manual | Revisión con teclado y lector de pantalla |
 | **RNF-U-2** 80 % de usuarios sin ayuda | Pendiente la validación con usuarios | Estudio con 5 participantes y registro de tareas |
-| **RNF-M-2** Lint y observabilidad | No hay linter ni alertas configuradas | Linter en CI y alerta de ingesta |
+| **RNF-M-2** Lint y observabilidad | Lint resuelto: ESLint en CI con 0 errores (`npm run lint`); falta la alerta de ingesta | Alerta de ingesta en el piloto |
 
 ## Lectura de los resultados
 

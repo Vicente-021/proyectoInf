@@ -152,6 +152,8 @@ El monto se redondea por línea a 2 decimales y el total es la suma de las líne
 
 - **47 pruebas**: cálculo, seed, autenticación, permisos, máquina de estados, inmutabilidad, alertas, API e interfaz estática.
 - **91,46 %** de cobertura de línea (servidor: 90,06 %).
+- **Lint**: `npm ci` (instala solo herramientas de desarrollo: ESLint y axe-core) y `npm run lint`. Corre también en CI.
+- **Navegador y accesibilidad**: `npm run audit:a11y` recorre el flujo principal en Chrome y Edge (headless) y ejecuta axe-core con reglas WCAG 2.1 A/AA en cada vista. Resultado en `docs/a11y.md`.
 
 ## Evidencia de RNF
 

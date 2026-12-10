@@ -492,7 +492,7 @@ function renderConsolidacion() {
         <div class="card"><div class="card-title">Monto</div><div class="card-value">${fmtClp(detail.total_clp)}</div><div class="card-sub">CLP</div></div>
         <div class="card"><div class="card-title">Líneas</div><div class="card-value">${detail.lines.length}</div><div class="card-sub">lecturas del período</div></div>
       </div>
-      <div class="table-wrap scroll">
+      <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Líneas de la consolidación">
         <table>
           <thead><tr><th>Fecha</th><th>Origen</th><th class="num">kWh</th><th class="num">USD/kWh</th><th class="num">T.C.</th><th class="num">Factor</th><th class="num">CLP</th><th class="num">Litros</th></tr></thead>
           <tbody>${lines}</tbody>
@@ -879,7 +879,7 @@ function renderAuditoria() {
     </tr>`).join('');
 
   $('auditoria-list').innerHTML = `
-    <div class="table-wrap scroll">
+    <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Registro de auditoría">
       <table>
         <thead><tr><th>Fecha</th><th>Actor</th><th>Rol</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="6" class="empty">Sin eventos.</td></tr>'}</tbody>

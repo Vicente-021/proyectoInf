@@ -15,6 +15,14 @@
     "coverage": "node --experimental-test-coverage --test",
     "measure": "node scripts/measure.mjs",
     "sciences": "node scripts/ciencias.mjs",
-    "validate:analyze": "node scripts/analyze-validation.mjs"
+    "validate:analyze": "node scripts/analyze-validation.mjs",
+    "lint": "eslint .",
+    "audit:a11y": "node scripts/audit-browser.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

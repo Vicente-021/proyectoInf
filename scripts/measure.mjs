@@ -71,7 +71,7 @@ async function request(base, path, { method = 'GET', cookie, body } = {}) {
     body: body ? JSON.stringify(body) : undefined
   });
   const ms = performance.now() - started;
-  let data = null;
+  let data;
   try {
     data = await response.json();
   } catch {
@@ -399,7 +399,7 @@ function measureCoverage() {
   if (run.status !== 0) {
     throw new Error(`Las pruebas fallaron al medir cobertura:\n${run.stdout}\n${run.stderr}`);
   }
-  const clean = `${run.stdout}\n${run.stderr}`.replace(/\x1b\[[0-9;]*m/g, '');
+  const clean = `${run.stdout}\n${run.stderr}`.replace(new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'), '');
   writeFileSync(path, clean, 'utf8');
 
   return {
@@ -468,7 +468,7 @@ function buildMarkdown(result) {
     `| **RNF-P-1** | Despliegue local reproducible ≤ 15 min | Seed + arranque del servidor medidos | seed ${fmt(ingest.p50)} ms + arranque ${fmt(result.rnf.R1.startupMs)} ms | **Parcial**: sin IaC ni rollback |`
   );
   lines.push(
-    `| **RNF-C-1** | Chrome/Edge y contrato OpenAPI | Flujo E2E automatizado en Chromium | Flujo completo OK en Chromium; Edge no disponible | **Parcial** |`
+    `| **RNF-C-1** | Chrome/Edge y contrato OpenAPI | Flujo principal por la interfaz en Chrome y Edge (\`npm run audit:a11y\`, \`docs/a11y.md\`) | Flujo completo OK en Chrome y Edge; sin contrato OpenAPI | **Parcial** |`
   );
   lines.push('');
   lines.push('## Latencia de API');
@@ -490,9 +490,9 @@ function buildMarkdown(result) {
   lines.push('| **RNF-S-1** Entra ID + MFA | La autenticación local no usa Entra ID ni MFA | Integración OIDC con un tenant de prueba |');
   lines.push('| **RNF-S-3** TLS y cifrado | El MVP corre en HTTP local, sin TLS | Despliegue con TLS y verificación de cifrado en reposo |');
   lines.push('| **RNF-S-5** Cumplimiento legal | Falta validación con el área legal de Gasco | Revisión de base de licitud, retención y Ley 21.719 |');
-  lines.push('| **RNF-U-1** WCAG 2.1 AA | No se ejecutó auditoría de accesibilidad | Lighthouse + axe sobre las vistas |');
+  lines.push('| **RNF-U-1** WCAG 2.1 AA | axe-core: 0 violaciones automáticas en 9 vistas (`docs/a11y.md`); falta revisión manual | Revisión con teclado y lector de pantalla |');
   lines.push('| **RNF-U-2** 80 % de usuarios sin ayuda | Pendiente la validación con usuarios | Estudio con 5 participantes y registro de tareas |');
-  lines.push('| **RNF-M-2** Lint y observabilidad | No hay linter ni alertas configuradas | Linter en CI y alerta de ingesta |');
+  lines.push('| **RNF-M-2** Lint y observabilidad | Lint resuelto: ESLint en CI con 0 errores (`npm run lint`); falta la alerta de ingesta | Alerta de ingesta en el piloto |');
   lines.push('');
   lines.push('## Lectura de los resultados');
   lines.push('');

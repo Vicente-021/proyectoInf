@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\graphicspath{{img/}}
+
+\definecolor{encabezado}{gray}{0.88}
+\definecolor{bloque}{gray}{0.94}
+
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\cab}[1]{\textbf{#1}}
+\newcommand{\f}[2]{\cab{#1} & #2 \\ \midrule}
+\newcommand{\boton}[1]{\fbox{\small\sffamily #1}}
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+
+\newenvironment{pasos}
+  {\begin{enumerate}[leftmargin=*,label=\arabic*.,itemsep=2pt,topsep=2pt]}
+  {\end{enumerate}}
+
+\newenvironment{ficha}
+  {\small\begin{longtable}{>{\columncolor{bloque}}L{4.2cm} L{12.2cm}}\toprule}
+  {\end{longtable}}
+
+\newenvironment{tabla}[2]
+  {\small\begin{longtable}{#1}
+    \toprule
+    \rowcolor{encabezado}
+    #2 \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \rowcolor{encabezado}
+    #2 \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endlastfoot}
+  {\end{longtable}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Manual de usuario\par}
+  \vspace{2pt}
+  {\large Sistema de Venta y Despacho Marino (SVDM)\par}
+  \vspace{2pt}
+  Proyecto Informático --- Anexo del informe final (E4) · Grupo 14
+\end{center}
+
+\begin{ficha}
+  \f{Para quién es}{Analista Marine, Jefatura Comercial (aprobador) y Administrador TI.}
+  \f{Qué explica}{Cómo cerrar el mes: revisar alertas, generar la consolidación de cada cliente, enviarla a revisión, aprobarla o devolverla, y rectificarla si después de aprobada aparece un error. También cómo consultar la auditoría y administrar los permisos.}
+  \f{Qué no explica}{La instalación y la puesta en marcha del servidor: están en el \texttt{README.md} del repositorio y en §15.4 del informe final.}
+  \f{Versión del sistema}{MVP local (repositorio SVDM). Las integraciones con eGauge, WiseData, la EIA y SAP RISE están simuladas: los datos vienen de la planilla de referencia y la aprobación no envía nada a SAP.}
+  \f{Navegadores verificados}{Google Chrome y Microsoft Edge en versiones actuales (\texttt{docs/a11y.md}).}
+\end{ficha}
+
+\section{Antes de empezar}
+
+\subsection{Ingreso}
+
+\begin{pasos}
+  \item Abra el navegador en la dirección que le entregue TI. En la instalación local es \texttt{http://localhost:3000}.
+  \item Escriba su usuario y contraseña y presione \boton{Ingresar}.
+  \item En la parte superior derecha verá su nombre y su rol. Para salir, use \boton{Cerrar sesión}.
+\end{pasos}
+
+En la versión de demostración existen estas cuentas, todas con contraseña \texttt{demo}: \texttt{u-analista}, \texttt{u-aprobador}, \texttt{u-admin} y \texttt{u-sinrol}. En operación cada persona usará su propia cuenta.
+
+Si al ingresar aparece «Cuenta sin rol operativo», su cuenta existe pero aún no tiene permisos. Pida al Administrador TI que le asigne un rol y luego presione \boton{Reintentar}.
+
+\subsection{Qué puede hacer cada rol}
+
+El sistema separa funciones: quien prepara el cierre no lo aprueba, y quien administra cuentas no participa en el cierre.
+
+\begin{tabla}{L{6.4cm} C{2.6cm} C{2.6cm} C{2.8cm}}{\cab{Acción} & \cab{Analista} & \cab{Aprobador} & \cab{Administrador TI}}
+  Ver resumen, clientes, alertas y auditoría & Sí & Sí & No \\
+  Registrar o corregir lecturas y resolver alertas & Sí & No & No \\
+  Generar y enviar una consolidación a revisión & Sí & No & No \\
+  Aprobar o rechazar una consolidación & No & Sí & No \\
+  Rectificar una consolidación aprobada & Sí & No & No \\
+  Asignar o quitar roles a otras cuentas & No & No & Sí \\
+\end{tabla}
+
+\subsection{La pantalla}
+
+El menú de la izquierda lleva a las secciones: \menu{Resumen}, \menu{Consolidación}, \menu{Clientes}, \menu{Alertas}, \menu{Auditoría} y, solo para el Administrador TI, \menu{Administración}.
+
+\begin{center}
+  \includegraphics[width=0.92\textwidth]{resumen.png}
+  \captionof{figure}{Resumen del período: clientes, lecturas, alertas abiertas, monto estimado y actividad reciente.}\label{fig:resumen}
+\end{center}
+
+El \menu{Resumen} muestra el período en curso y una franja de color que indica si hay algo pendiente:
+
+\begin{itemize}[nosep,leftmargin=1.2em]
+  \item \textbf{Roja:} hay alertas críticas. Mientras existan, ese cliente no puede enviarse a revisión.
+  \item \textbf{Amarilla:} hay advertencias. No bloquean, pero conviene revisarlas antes de enviar.
+  \item \textbf{Verde:} no hay alertas abiertas.
+\end{itemize}
+
+\section{Cierre mensual (Analista)}
+
+El cierre de cada cliente sigue tres pasos: resolver sus alertas, generar la consolidación y enviarla a revisión.
+
+\subsection{Paso 1: revisar y resolver alertas}
+
+\begin{pasos}
+  \item Entre a \menu{Alertas}. Por defecto se muestran las abiertas; el filtro \menu{Estado} permite ver también las resueltas.
+  \item En la alerta que quiera revisar, presione \boton{Ver detalle}. Verá cada medición observada con su valor anterior, el valor, la diferencia y la lectura siguiente.
+  \item Según el tipo de alerta:
+  \begin{itemize}[nosep,leftmargin=1.2em]
+    \item \textbf{Lectura faltante (crítica):} presione \boton{Registrar lectura}, escriba el valor en kWh y el motivo (por ejemplo, «medidor sin señal; valor del registro en terreno») y guarde. La alerta se cierra sola cuando no quedan lecturas faltantes.
+    \item \textbf{Caída del acumulado, salto o consumo atípico (advertencia):} compare con la lectura siguiente. Si la caída va seguida de un salto parecido, normalmente es un reinicio del medidor y no un error. Si el valor está mal, presione \boton{Corregir} e ingrese el valor correcto con su motivo. Si está bien, presione \boton{Resolver con nota} y explique por qué.
+  \end{itemize}
+\end{pasos}
+
+Los números se escriben con coma decimal y, si quiere, punto de miles: \texttt{1.250,5}. Todo motivo o nota debe tener al menos 5 caracteres. Cada registro, corrección o resolución queda en la auditoría con su usuario, la fecha y el motivo.
+
+\subsection{Paso 2: generar la consolidación}
+
+\begin{pasos}
+  \item Entre a \menu{Consolidación} y elija el cliente en la lista \menu{Cliente}.
+  \item Presione \boton{Generar consolidación}. El sistema calcula, lectura por lectura, los kWh, el precio, el tipo de cambio, el factor de litros por kWh y el monto en pesos.
+  \item Revise el detalle: consumo total, gas equivalente, monto y número de líneas. La columna \menu{Origen} indica si cada lectura viene de la fuente automática o de un ingreso manual.
+\end{pasos}
+
+\begin{center}
+  \includegraphics[width=0.92\textwidth,height=0.42\textheight,keepaspectratio]{consolidacion.png}
+  \captionof{figure}{Detalle de una consolidación en borrador con sus líneas de cálculo.}\label{fig:consolidacion}
+\end{center}
+
+\subsection{Paso 3: enviar a revisión}
+
+Presione \boton{Enviar a revisión}. La consolidación pasa al estado \textit{En revisión} y queda a la espera del aprobador.
+
+El botón aparece deshabilitado en dos casos:
+
+\begin{itemize}[nosep,leftmargin=1.2em]
+  \item \textbf{El cliente tiene una alerta crítica abierta.} Resuélvala (Paso 1) y vuelva a intentarlo.
+  \item \textbf{«Cálculo desactualizado».} Alguna lectura cambió después de generar el borrador. Presione \boton{Regenerar} en el aviso amarillo para que el monto use las lecturas vigentes y luego envíe.
+\end{itemize}
+
+Si el aprobador la rechaza, la consolidación vuelve a \textit{Borrador} con el motivo a la vista. Corrija lo indicado, regenere si cambió alguna lectura y envíela de nuevo.
+
+\section{Aprobación (Aprobador)}
+
+\begin{pasos}
+  \item Entre a \menu{Consolidación}. En la tabla \menu{Consolidaciones del período} busque las que están \textit{En revisión} y presione \boton{Ver detalle}.
+  \item Revise el monto, el consumo, las líneas y el origen de cada lectura. Las lecturas ingresadas a mano están marcadas, y su motivo se puede consultar en \menu{Auditoría}.
+  \item Decida:
+  \begin{itemize}[nosep,leftmargin=1.2em]
+    \item \boton{Aprobar y enviar a SAP (simulado)}: el sistema pide confirmación. Desde ese momento la consolidación queda bloqueada, se marca como \textit{Vigente} y no se puede modificar.
+    \item \boton{Rechazar}: escriba el motivo (por ejemplo, «el consumo no coincide con el nivel de GLP informado»). La consolidación vuelve al analista.
+  \end{itemize}
+\end{pasos}
+
+\begin{center}
+  \includegraphics[width=0.92\textwidth,height=0.36\textheight,keepaspectratio]{aprobada.png}
+  \captionof{figure}{Consolidación aprobada y vigente.}\label{fig:aprobada}
+\end{center}
+
+\section{Rectificar una consolidación aprobada (Analista)}
+
+Una consolidación aprobada no se edita: se reemplaza por una versión nueva, y la anterior se conserva.
+
+\begin{pasos}
+  \item Abra la consolidación aprobada y vigente y presione \boton{Rectificar}.
+  \item Escriba el motivo (por ejemplo, «se corrigió una lectura después del cierre») y presione \boton{Crear nueva versión}.
+  \item Se crea la versión siguiente ($v2$, $v3$, \dots) en \textit{Borrador}. Siga los pasos 2 y 3 del cierre y envíela a revisión.
+  \item Mientras la nueva versión no se apruebe, la anterior sigue siendo la vigente. La tabla \menu{Historial de versiones} muestra todas las versiones, su estado, el motivo y quién las aprobó.
+\end{pasos}
+
+\section{Consultas}
+
+\begin{tabla}{L{3.2cm} L{13.0cm}}{\cab{Sección} & \cab{Para qué sirve}}
+  \menu{Clientes} & Lista de la cartera del período. Al abrir un cliente se ven su consumo, el gas equivalente, el monto estimado, los datos del contrato, sus alertas abiertas, sus últimas 12 lecturas y su consolidación. \boton{Ir a consolidación} lleva directo a su cierre. \\
+  \menu{Auditoría} & Registro de quién hizo qué y cuándo: ingresos, lecturas manuales, consolidaciones creadas, enviadas, aprobadas, rechazadas y rectificadas, alertas resueltas y cambios de permisos, con el detalle y el motivo. Sirve para responder un reclamo de cobro o reconstruir un cierre. \\
+\end{tabla}
+
+\section{Administración de cuentas (Administrador TI)}
+
+\begin{pasos}
+  \item Entre a \menu{Administración}. Verá cada cuenta con su rol operativo y si es administradora.
+  \item Presione \boton{Editar} en la cuenta que quiera cambiar.
+  \item Elija el \menu{Rol operativo} (Analista, Aprobador o Sin rol operativo), marque o desmarque \menu{Administrador TI} y escriba el motivo del cambio.
+  \item Presione \boton{Guardar cambio}. El cambio rige desde la siguiente acción del usuario, sin que tenga que volver a ingresar.
+\end{pasos}
+
+Por seguridad, un administrador no puede cambiar su propia cuenta ni quitar el permiso al último administrador. Revise las cuentas cada trimestre y quite el rol a quien deje el área.
+
+\section{Mensajes frecuentes}
+
+\begin{tabla}{L{5.6cm} L{10.6cm}}{\cab{Mensaje o situación} & \cab{Qué hacer}}
+  \boton{Enviar a revisión} deshabilitado y franja roja & Hay una alerta crítica abierta para ese cliente. Resuélvala en \menu{Alertas}. \\
+  «Cálculo desactualizado» & Una lectura cambió después de generar la versión. Presione \boton{Regenerar} y luego envíe. \\
+  «Ingresa una lectura numérica mayor que 0» & Use solo números, con coma decimal: \texttt{1.250,5}. \\
+  «Escribe el motivo\dots{} (mínimo 5 caracteres)» & Todo cambio exige un motivo que se pueda entender después en la auditoría. \\
+  «Cuenta sin rol operativo» & Pida un rol al Administrador TI y presione \boton{Reintentar}. \\
+  No ve el botón \boton{Generar consolidación}, \boton{Aprobar} o \menu{Administración} & Su rol no permite esa acción (tabla de la sección 1.2). \\
+  El sistema no responde & Avise a soporte (TI corporativa). Si el cierre no puede esperar, se usa la planilla Excel como respaldo y, al volver el sistema, se registran las lecturas manuales con su motivo. \\
+\end{tabla}
+
+\end{document}

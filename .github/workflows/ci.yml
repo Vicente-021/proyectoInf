@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Dependencias de desarrollo (lint)
+        run: npm ci --ignore-scripts
+      - name: Lint (RNF-M-2)
+        run: npm run lint
       - name: Pruebas
         run: npm test
       - name: Cobertura

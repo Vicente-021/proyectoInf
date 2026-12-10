@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-12-10T13:06:19.603Z",
+  "axe": "4.14.1",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "Chrome/158.0.8127.108",
+      "flow": [
+        {
+          "step": "Abrir la aplicación",
+          "ok": true,
+          "ms": 167
+        },
+        {
+          "step": "Ingresar como analista",
+          "ok": true,
+          "ms": 522
+        },
+        {
+          "step": "Generar consolidación (CLI-A)",
+          "ok": true,
+          "ms": 929
+        },
+        {
+          "step": "Enviar a revisión",
+          "ok": true,
+          "ms": 127
+        },
+        {
+          "step": "Cerrar sesión del analista",
+          "ok": true,
+          "ms": 109
+        },
+        {
+          "step": "Ingresar como aprobador",
+          "ok": true,
+          "ms": 528
+        },
+        {
+          "step": "Aprobar la consolidación",
+          "ok": true,
+          "ms": 527
+        },
+        {
+          "step": "Persistencia: la consolidación aprobada se lee desde la API",
+          "ok": true
+        },
+        {
+          "step": "Cerrar sesión del aprobador",
+          "ok": true,
+          "ms": 115
+        },
+        {
+          "step": "Ingresar como administrador TI",
+          "ok": true,
+          "ms": 514
+        }
+      ],
+      "consoleErrors": [],
+      "pages": [
+        {
+          "page": "Ingreso",
+          "passes": 20,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista resumen (analista)",
+          "passes": 20,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista consolidacion (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista clientes (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista alertas (analista)",
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista auditoria (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Detalle de consolidación en borrador",
+          "passes": 23,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 154
+            }
+          ],
+          "violations": []
+        },
+        {
+          "page": "Detalle de consolidación aprobada",
+          "passes": 23,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 154
+            }
+          ],
+          "violations": []
+        },
+        {
+          "page": "Vista administración",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        }
+      ]
+    },
+    {
+      "browser": "Edge",
+      "version": "Edg/158.0.4370.61",
+      "flow": [
+        {
+          "step": "Abrir la aplicación",
+          "ok": true,
+          "ms": 124
+        },
+        {
+          "step": "Ingresar como analista",
+          "ok": true,
+          "ms": 524
+        },
+        {
+          "step": "Generar consolidación (CLI-A)",
+          "ok": true,
+          "ms": 940
+        },
+        {
+          "step": "Enviar a revisión",
+          "ok": true,
+          "ms": 114
+        },
+        {
+          "step": "Cerrar sesión del analista",
+          "ok": true,
+          "ms": 111
+        },
+        {
+          "step": "Ingresar como aprobador",
+          "ok": true,
+          "ms": 513
+        },
+        {
+          "step": "Aprobar la consolidación",
+          "ok": true,
+          "ms": 530
+        },
+        {
+          "step": "Persistencia: la consolidación aprobada se lee desde la API",
+          "ok": true
+        },
+        {
+          "step": "Cerrar sesión del aprobador",
+          "ok": true,
+          "ms": 114
+        },
+        {
+          "step": "Ingresar como administrador TI",
+          "ok": true,
+          "ms": 513
+        }
+      ],
+      "consoleErrors": [],
+      "pages": [
+        {
+          "page": "Ingreso",
+          "passes": 20,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista resumen (analista)",
+          "passes": 20,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista consolidacion (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista clientes (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista alertas (analista)",
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Vista auditoria (analista)",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        {
+          "page": "Detalle de consolidación en borrador",
+          "passes": 23,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 154
+            }
+          ],
+          "violations": []
+        },
+        {
+          "page": "Detalle de consolidación aprobada",
+          "passes": 23,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 154
+            }
+          ],
+          "violations": []
+        },
+        {
+          "page": "Vista administración",
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        }
+      ]
+    }
+  ]
+}
